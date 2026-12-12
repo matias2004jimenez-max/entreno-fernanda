@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Entreno Fernanda</title>
+  <meta name="description" content="Plan de entrenamiento de Fernanda: pesas, trote, remo y Garmin.">
+  <meta name="theme-color" content="#0d5c63">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Entreno">
+</head>
+<body>
+  <main id="view" class="wrap" tabindex="-1"></main>
+  <div id="rest" class="rest" hidden role="timer" aria-live="polite">
+    <div class="rest-bar"><span id="rest-bar"></span></div>
+    <div class="rest-in"><div><small id="rest-label">Descanso</small><b id="rest-time">0:00</b></div>
+      <button type="button" data-act="plus">+15 s</button><button type="button" data-act="skip">Saltar</button></div>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <nav id="nav" class="nav" aria-label="Secciones">
+    <a href="#/hoy" data-tab="hoy"><span aria-hidden="true">☀️</span>Hoy</a>
+    <a href="#/plan" data-tab="plan"><span aria-hidden="true">📅</span>Plan</a>
+    <a href="#/ejercicios" data-tab="ejercicios"><span aria-hidden="true">📖</span>Ejercicios</a>
+    <a href="#/garmin" data-tab="garmin"><span aria-hidden="true">⌚</span>Garmin</a>
+    <a href="#/progreso" data-tab="progreso"><span aria-hidden="true">📈</span>Progreso</a>
+  </nav>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>

@@ -59,4 +59,4 @@ const FIT=(()=>{
   }
   return {build,zip};
 })();
-if(typeof module!=="undefined")module.exports=FIT;else globalThis.FIT=FIT;
+if(typeof module!=='undefined')module.exports=FIT;

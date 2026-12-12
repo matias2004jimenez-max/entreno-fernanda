@@ -1,0 +1,226 @@
+// Sesión activa: pesas, cardio, movilidad o descanso.
+import { WARMUPS, PREVENTIVE, MOBILITY, ROUTINES, isRepeat, type Drill, type RoutineId } from '../data/plan.ts';
+import { EX_BY_ID } from '../data/exercises.ts';
+import { planPos, sessionInfo, fmtLong, type SessionType } from '../lib/schedule.ts';
+import { get, save, getLog, logKey, type StrengthLog, type CardioLog, type SimpleLog, type ExLog } from '../lib/store.ts';
+import { dayStatus, setsFor, repsFor, restFor, exFor, loadFor, rirFor, topOf, unitLabel, suggest, fmtKg, STATUS_LABEL, STATUS_EFFECT } from '../lib/training.ts';
+import { cardioPlan, zoneBpm, totalSec, fmtDur, fitSteps, fitSport, fitWorkoutName, fitFileName, type CardioId } from '../lib/cardio.ts';
+import { esc, $, $$, num, exThumb, startRest, stopRest, keepAwake, toast, download } from '../ui.ts';
+
+import { FIT } from '../lib/fitcodec.ts';
+
+function checklist(title: string, items: Drill[], checked: number[], group: string, open = true, info = '') {
+  return `<details class="card checklist" ${open ? 'open' : ''}><summary><h2>${esc(title)}</h2><span class="count" data-count="${group}">${checked.length}/${items.length}</span></summary>
+    ${info ? `<p class="muted small">${esc(info)}</p>` : ''}
+    <ul>${items.map((it, i) => `<li><label class="check">
+      <input type="checkbox" data-group="${group}" data-i="${i}" ${checked.includes(i) ? 'checked' : ''}>
+      ${it.ex ? exThumb(it.ex, 'mini') : '<span class="mini noimg" aria-hidden="true">·</span>'}
+      <span>${esc(it.text)}${it.ex ? ` <a class="info" href="#/ej/${it.ex}" aria-label="Ver ejercicio">ⓘ</a>` : ''}</span></label></li>`).join('')}</ul></details>`;
+}
+const toggle = (arr: number[], i: number, on: boolean) => (on ? [...new Set([...arr, i])].sort((a, b) => a - b) : arr.filter((x) => x !== i));
+
+function head(date: string, title: string, sub: string, week: number) {
+  const st = dayStatus(get(), date);
+  return `<header class="dayhead"><a class="back" href="#/d/${date}">← ${esc(fmtLong(date))}</a>
+    <p class="eyebrow">Semana ${week}/12</p><h1>${esc(title)}</h1><p class="muted">${esc(sub)}</p>
+    ${st !== 'bien' ? `<p class="note st-${st}">Estado <b>${STATUS_LABEL[st]}</b>: ${esc(STATUS_EFFECT[st])}</p>` : ''}</header>`;
+}
+
+export function renderSession(root: HTMLElement, date: string, id: SessionType) {
+  const pos = planPos(date);
+  if (!pos) { root.innerHTML = `<p class="card">Esta fecha está fuera del plan.</p>`; return; }
+  const info = sessionInfo(id, pos.week);
+  if (info.kind === 'pesas') return strength(root, date, info.routine!, pos.week);
+  if (info.kind === 'cardio') return cardio(root, date, id as CardioId, pos.week);
+  return simple(root, date, id, pos.week);
+}
+
+// ---------- Pesas ----------
+function strength(root: HTMLElement, date: string, rid: RoutineId, week: number) {
+  const d = get();
+  const r = ROUTINES[rid];
+  const st = dayStatus(d, date);
+  const key = logKey(date, `pesas-${rid}`);
+  const existing = d.logs[key] as StrengthLog | undefined;
+  const log: StrengthLog = existing ?? { type: 'pesas', routine: rid, week, warmup: [], items: {}, done: false, updated: Date.now() };
+  // Ajusta las filas por serie al número de series de hoy (sin borrar lo ya anotado).
+  r.items.forEach((rx) => {
+    const n = setsFor(rx, week, st);
+    const ex = exFor(rx, week);
+    const it: ExLog = (log.items[rx.key] ??= { ex, top: topOf(repsFor(rx, week)), sets: [] });
+    it.ex = ex; it.top = topOf(repsFor(rx, week));
+    while (it.sets.length < n) it.sets.push({ kg: null, reps: null, done: false });
+    if (it.sets.length > n) it.sets = it.sets.filter((s, i) => i < n || s.done);
+  });
+  const persist = () => save((dd) => { log.updated = Date.now(); dd.logs[key] = log; });
+  const pos = planPos(date)!;
+
+  root.innerHTML = `${head(date, r.name, `${r.focus} · ${r.minutes} · RIR ${rirFor(week, st)}${pos.info.deload ? ' · Descarga' : ''}`, week)}
+    ${checklist(WARMUPS[r.warmup].name, WARMUPS[r.warmup].items, log.warmup, 'warmup', !log.warmup.length)}
+    ${r.items.map((rx, idx) => {
+      const exId = exFor(rx, week);
+      const e = EX_BY_ID[exId];
+      const it = log.items[rx.key];
+      const sug = suggest(d, exId, rx, date, week);
+      const corporal = loadFor(rx, week) === 'corporal';
+      const reps = repsFor(rx, week);
+      const u = unitLabel(rx);
+      return `<section class="card ex" data-key="${rx.key}">
+        <div class="exhead">${exThumb(exId)}
+          <div><h2>${rx.basic ? '<span class="star" title="Básico">★</span> ' : ''}${esc(e.name)}</h2>
+          <p class="rx"><b>${it.sets.length} × ${esc(reps)}${u !== 'reps' ? ' ' + u : ''}</b>${rx.perSide ? ' c/l' : ''} · descanso ${restFor(rx, week)} s</p></div></div>
+        <p class="cue">${esc(e.cue)}</p>
+        ${rx.note ? `<p class="muted small">${esc(rx.note)}</p>` : ''}
+        <details class="small"><summary>Alternativa y detalles</summary><p><b>Alternativa:</b> ${esc(e.alt)}</p><p><b>Músculos:</b> ${esc(e.muscles)}</p><a href="#/ej/${exId}">Ver ficha</a></details>
+        ${!corporal ? `<p class="sug ${sug.up ? 'up' : ''}">${sug.up ? '⬆ ' : ''}${esc(sug.text)}</p>` : ''}
+        <table class="sets"><thead><tr><th>Serie</th>${corporal ? '' : '<th>kg</th>'}<th>${u === 'reps' ? 'Reps' : u === 's' ? 'Seg.' : 'Metros'}</th><th></th></tr></thead><tbody>
+        ${it.sets.map((s, i) => `<tr class="${s.done ? 'done' : ''}" data-i="${i}"><td>${i + 1}</td>
+          ${corporal ? '' : `<td><input type="number" inputmode="decimal" step="0.5" min="0" name="kg" value="${s.kg ?? ''}" placeholder="${sug.kg != null ? fmtKg(sug.kg) : 'kg'}" aria-label="Kilos serie ${i + 1}"></td>`}
+          <td><input type="number" inputmode="numeric" min="0" name="reps" value="${s.reps ?? ''}" placeholder="${topOf(reps)}" aria-label="${u} serie ${i + 1}"></td>
+          <td><button type="button" class="tick" aria-pressed="${s.done}" aria-label="Marcar serie ${i + 1}">✓</button></td></tr>`).join('')}
+        </tbody></table>
+        <p class="muted small">Ejercicio ${idx + 1} de ${r.items.length}</p>
+      </section>`;
+    }).join('')}
+    <button class="btn big" id="finish">${log.done ? '✓ Sesión terminada' : 'Terminar sesión'}</button>`;
+
+  bindChecklist(root, (g, i, on) => { if (g === 'warmup') { log.warmup = toggle(log.warmup, i, on); persist(); } }, { warmup: WARMUPS[r.warmup].items.length });
+
+  $$('.ex', root).forEach((card) => {
+    const k = card.dataset.key!;
+    const rx = r.items.find((x) => x.key === k)!;
+    const it = log.items[k];
+    card.addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement;
+      const tr = t.closest('tr'); if (!tr) return;
+      const s = it.sets[Number(tr.dataset.i)];
+      if (t.name === 'kg') {
+        s.kg = num(t.value);
+        // Las series siguientes sin anotar proponen el mismo peso.
+        $$('tbody tr', card).slice(Number(tr.dataset.i) + 1).forEach((row) => { const k = $('input[name=kg]', row) as HTMLInputElement; if (k && !k.value && t.value) k.placeholder = t.value; });
+      }
+      if (t.name === 'reps') s.reps = num(t.value);
+      persist();
+    });
+    card.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('.tick') as HTMLButtonElement | null;
+      if (!b) return;
+      const tr = b.closest('tr')!;
+      const i = Number(tr.dataset.i);
+      const s = it.sets[i];
+      // Si dejó vacío, se usa lo sugerido (placeholder).
+      const kgIn = $('input[name=kg]', tr) as HTMLInputElement | null;
+      const repIn = $('input[name=reps]', tr) as HTMLInputElement;
+      if (!s.done) {
+        if (kgIn && s.kg == null && kgIn.placeholder !== 'kg') { s.kg = num(kgIn.placeholder); kgIn.value = kgIn.placeholder; }
+        if (s.reps == null) { s.reps = num(repIn.placeholder); repIn.value = repIn.placeholder; }
+      }
+      s.done = !s.done;
+      tr.classList.toggle('done', s.done); b.setAttribute('aria-pressed', String(s.done));
+      persist();
+      if (s.done) {
+        const lastSet = i === it.sets.length - 1;
+        const lastEx = rx === r.items[r.items.length - 1];
+        if (!(lastSet && lastEx)) startRest(restFor(rx, week), lastSet ? 'Descanso · sigue el próximo ejercicio' : `Descanso · ${EX_BY_ID[it.ex].name}`);
+        if (lastSet) { const next = card.nextElementSibling as HTMLElement | null; if (next?.classList.contains('ex')) setTimeout(() => next.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400); }
+      }
+    });
+  });
+  $('#finish', root).addEventListener('click', () => {
+    log.done = true; persist(); stopRest(); keepAwake(false);
+    toast('¡Sesión guardada! 💪'); location.hash = `#/d/${date}`;
+  });
+  keepAwake(true);
+}
+
+function bindChecklist(root: HTMLElement, on: (group: string, i: number, checked: boolean) => void, totals: Record<string, number>) {
+  root.addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (!t.dataset.group) return;
+    on(t.dataset.group, Number(t.dataset.i), t.checked);
+    const n = $$(`input[data-group="${t.dataset.group}"]:checked`, root).length;
+    const c = $(`[data-count="${t.dataset.group}"]`, root); if (c) c.textContent = `${n}/${totals[t.dataset.group]}`;
+  });
+}
+
+// ---------- Cardio ----------
+export function fitFor(id: CardioId, week: number, status: Parameters<typeof cardioPlan>[2]) {
+  const p = cardioPlan(id, week, status);
+  return { plan: p, name: fitFileName(p), data: FIT.build(fitWorkoutName(p), fitSport(p), fitSteps(p, get().hr)) };
+}
+
+export function blocksHtml(id: CardioId, week: number, status: Parameters<typeof cardioPlan>[2]) {
+  const p = cardioPlan(id, week, status);
+  const hr = get().hr;
+  const z = (zone?: number, noHr?: boolean) => (zone && !noHr ? `<span class="z z${zone}">Z${zone} · ${zoneBpm(zone as 1, hr).join('–')} bpm</span>` : '');
+  const step = (s: { name: string; sec?: number; m?: number; zone?: number; int?: string }) =>
+    `<li><span>${esc(s.name)}</span><span>${s.sec ? fmtDur(s.sec) : s.m ? `${s.m / 1000} km` : ''}</span>${z(s.zone, p.noHr && !s.int)}</li>`;
+  return `<ol class="blocks">${p.blocks.map((b) => isRepeat(b)
+    ? `<li class="rep"><b>${b.repeat} ×</b><ol>${b.steps.map(step).join('')}</ol></li>` : step(b)).join('')}</ol>
+    <p class="muted small">Duración total aprox.: <b>${fmtDur(totalSec(p.blocks))}</b>${p.noHr ? ' + el 5K' : ''}</p>`;
+}
+
+function cardio(root: HTMLElement, date: string, id: CardioId, week: number) {
+  const d = get();
+  const st = dayStatus(d, date);
+  const info = sessionInfo(id, week);
+  const key = logKey(date, id);
+  const log: CardioLog = (d.logs[key] as CardioLog) ?? { type: 'cardio', id, week, minutes: null, km: null, hrAvg: null, rpe: null, extra: [], done: false, updated: Date.now() };
+  const warm: number[] = (log as any).warmup ?? [];
+  const isRun = id.startsWith('trote');
+  const wu = WARMUPS[isRun ? 'run' : 'row'];
+  const p = cardioPlan(id, week, st);
+  const persist = () => save((dd) => { log.updated = Date.now(); (log as any).warmup = warm; dd.logs[key] = log; });
+
+  root.innerHTML = `${head(date, info.title, p.title, week)}
+    ${checklist(wu.name, wu.items, warm, 'warmup', !warm.length)}
+    <section class="card"><h2>Bloques</h2>${p.adjusted ? '<p class="note st-cansada">Ajustado por "Cansada": 70 % del tiempo y máximo Z2.</p>' : ''}
+      ${week === 12 && id === 'trote-calidad' && st === 'cansada' ? '<p class="note st-cansada">Con estado "Cansada" conviene mover el test 5K a otro día.</p>' : ''}
+      ${blocksHtml(id, week, st)}
+      <button class="btn ghost" id="fit">⬇ Bajar a Garmin (.FIT)</button>
+      <p class="small"><a href="#/garmin">¿Cómo cargarlo al reloj?</a></p></section>
+    ${isRun ? checklist(PREVENTIVE.name, PREVENTIVE.items, log.extra, 'extra', true, PREVENTIVE.info) : ''}
+    <section class="card" id="logf"><h2>Registro</h2>
+      <div class="grid2">
+        <label>Tiempo (min)<input type="number" inputmode="decimal" name="minutes" value="${log.minutes ?? ''}" placeholder="${Math.round(totalSec(p.blocks) / 60)}"></label>
+        <label>Distancia (km)<input type="number" inputmode="decimal" step="0.01" name="km" value="${log.km ?? ''}" placeholder="0,0"></label>
+        <label>FC media (bpm)<input type="number" inputmode="numeric" name="hrAvg" value="${log.hrAvg ?? ''}"></label>
+        <label>RPE (1–10)<select name="rpe"><option value="">—</option>${Array.from({ length: 10 }, (_, i) => `<option ${log.rpe === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>
+      </div>
+      <p class="muted small" id="pace"></p></section>
+    <button class="btn big" id="finish">${log.done ? '✓ Sesión terminada' : 'Terminar sesión'}</button>`;
+
+  const pace = () => {
+    const el = $('#pace', root);
+    el.textContent = log.minutes && log.km && isRun ? `Ritmo: ${paceStr(log.minutes, log.km)} min/km` : '';
+  };
+  pace();
+  bindChecklist(root, (g, i, on) => {
+    if (g === 'warmup') { const n = toggle(warm, i, on); warm.length = 0; warm.push(...n); }
+    else log.extra = toggle(log.extra, i, on);
+    persist();
+  }, { warmup: wu.items.length, extra: PREVENTIVE.items.length });
+  $('#logf', root).addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.name in log) (log as any)[t.name] = num(t.value);
+    persist(); pace();
+  });
+  $('#fit', root).addEventListener('click', () => { const f = fitFor(id, week, st); download(f.name, f.data); toast(`Descargado ${f.name}`); });
+  $('#finish', root).addEventListener('click', () => { log.done = true; persist(); toast('¡Cardio guardado!'); location.hash = `#/d/${date}`; });
+}
+export const paceStr = (min: number, km: number) => { const s = Math.round((min * 60) / km); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+// ---------- Movilidad y descanso ----------
+function simple(root: HTMLElement, date: string, id: SessionType, week: number) {
+  const info = sessionInfo(id, week);
+  const key = logKey(date, id);
+  const log: SimpleLog = (getLog<SimpleLog>(date, id)) ?? { type: 'simple', id, checks: [], done: false, updated: Date.now() };
+  const persist = () => save((dd) => { log.updated = Date.now(); dd.logs[key] = log; });
+  const isMob = id === 'movilidad';
+  root.innerHTML = `${head(date, info.title, info.sub, week)}
+    ${isMob ? checklist(MOBILITY.name, MOBILITY.items, log.checks, 'm', true, MOBILITY.info)
+      : `<section class="card"><p>Día de descanso. Caminata suave de 30 a 45 minutos.</p><p class="muted small">Descansar también es parte del plan.</p></section>`}
+    <button class="btn big" id="finish">${log.done ? '✓ Hecho' : isMob ? 'Terminar movilidad' : 'Caminata hecha'}</button>`;
+  bindChecklist(root, (_g, i, on) => { log.checks = toggle(log.checks, i, on); persist(); }, { m: MOBILITY.items.length });
+  $('#finish', root).addEventListener('click', () => { log.done = true; persist(); toast('Guardado'); location.hash = `#/d/${date}`; });
+}
