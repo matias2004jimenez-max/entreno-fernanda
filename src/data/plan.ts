@@ -1,4 +1,4 @@
-// Contenido del plan, pasado tal cual desde PLAN.md (fuente de verdad).
+// Contenido del plan, pasado tal cual desde PLAN.md (fuente de verdad, revisión dic 2026).
 // No inventar: cualquier cambio de contenido se hace primero en PLAN.md.
 
 export type Phase = 1 | 2 | 3;
@@ -15,14 +15,14 @@ export const WEEKS = 12;
 
 export interface PhaseInfo { n: Phase; name: string; weeks: [number, number]; dates: string; focus: string }
 export const PHASES: PhaseInfo[] = [
-  { n: 1, name: 'Base de fuerza', weeks: [1, 4], dates: '14 dic – 10 ene', focus: 'Técnica con barra, 10–12 reps, cargas moderadas' },
-  { n: 2, name: 'Hipertrofia', weeks: [5, 8], dates: '11 ene – 7 feb', focus: '4 series de 8–10 en básicos, más volumen de glúteo y espalda' },
-  { n: 3, name: 'Fuerza', weeks: [9, 12], dates: '8 feb – 7 mar', focus: 'Básicos a 5–6 reps, potencia y test 5K' },
+  { n: 1, name: 'Base de fuerza', weeks: [1, 4], dates: '14 dic – 10 ene', focus: 'Barra desde el inicio, básicos 8–10 reps, potencia y superseries' },
+  { n: 2, name: 'Hipertrofia', weeks: [5, 8], dates: '11 ene – 7 feb', focus: 'Básicos 6–8, más volumen de glúteo y espalda, remates' },
+  { n: 3, name: 'Fuerza', weeks: [9, 12], dates: '8 feb – 7 mar', focus: 'Básicos 4–6, potencia y test 5K' },
 ];
 
 export interface WeekInfo { n: number; phase: Phase; rir: string; extraSetBasics: boolean; deload: boolean; note: string }
 export const WEEK_INFO: WeekInfo[] = [
-  { n: 1, phase: 1, rir: '3', extraSetBasics: false, deload: false, note: 'Adaptación al bloque' },
+  { n: 1, phase: 1, rir: '2', extraSetBasics: false, deload: false, note: 'Entrada al bloque (ya adaptada)' },
   { n: 2, phase: 1, rir: '2', extraSetBasics: false, deload: false, note: 'Navidad: si el gimnasio cierra el vie 25, Pesas C pasa al sábado y el trote de calidad al domingo' },
   { n: 3, phase: 1, rir: '2', extraSetBasics: true, deload: false, note: 'Año nuevo: mismo ajuste el vie 1 ene' },
   { n: 4, phase: 1, rir: '4', extraSetBasics: false, deload: true, note: 'Descarga (60 % de las series). Control 1 el dom 10 ene' },
@@ -38,122 +38,170 @@ export const WEEK_INFO: WeekInfo[] = [
 
 export const PROGRESSION_RULES = [
   '"Básicos" = ejercicios marcados ★.',
-  'Descarga: series × 0,6 redondeado hacia arriba (mínimo 1), mismas cargas.',
+  'Descarga: series × 0,6 redondeado hacia arriba (mínimo 1), mismas cargas. En descarga no se hace remate.',
   'Doble progresión: cuando todas las series llegan al tope del rango con el RIR de la semana, la sesión siguiente sube carga: +2,5 kg en barra y máquinas de pierna, +1 a 2 kg en mancuernas y tren superior.',
+  'Superseries (A1/A2): una serie de A1, ~30 s, una serie de A2 y recién ahí el descanso indicado.',
+  'Potencia (saltos, lanzamientos, swing): rápido y con técnica perfecta, nunca al fallo; se corta la serie si baja la velocidad.',
   'Controles: peso en ayunas después del baño, cintura con huincha y fotos, siempre en las mismas condiciones.',
 ];
+
+// ---------- Ejercicios sueltos (calentamientos, circuitos) ----------
+export interface Drill { ex?: string; text: string | T3<string>; phase?: string }
+export const drillText = (d: Drill, phase: Phase) => (typeof d.text === 'string' ? d.text : d.text[phase - 1]);
+
+/** Activación de core: todos los días de entrenamiento, antes del calentamiento. */
+export const CORE_ACTIVATION = {
+  name: 'Activación de core',
+  info: "5–6′ antes del calentamiento. Pirámide 5-3-1: 5 repeticiones, pausa breve, 3, pausa, 1; cada repetición es una pausa de 10 s (15 s en fase 3).",
+  items: [
+    { ex: 'respiracion-9090', text: 'Respiración 90/90 con pies en la pared: 4 respiraciones largas' },
+    { ex: 'curl-up-mcgill', text: ['Curl-up de McGill 5-3-1 (10 s)', 'Curl-up de McGill 5-3-1 (10 s)', 'Curl-up de McGill 5-3-1 (15 s)'] },
+    { ex: 'plancha-lateral', text: ['Plancha lateral 5-3-1 c/l (10 s)', 'Plancha lateral 5-3-1 c/l (10 s)', 'Plancha lateral 5-3-1 c/l (15 s)'] },
+    { ex: 'bird-dog', text: ['Bird dog 5-3-1 c/l (10 s)', 'Bird dog 5-3-1 c/l (10 s)', 'Bird dog 5-3-1 c/l (15 s)'] },
+    { ex: 'dead-bug', text: 'Dead bug 6 c/l, lento y exhalando' },
+    { ex: 'oso', text: ['Oso sostenido 2 × 15 s', 'Oso con toques de hombro 2 × 8 c/l', 'Gateo del oso 2 × 5 m adelante y atrás'] },
+  ] as Drill[],
+};
 
 // ---------- Rutinas de pesas ----------
 export interface Rx {
   key: string; // clave estable del ítem dentro de la rutina
   ex: T3<string>; // id del ejercicio por fase
-  label?: T3<string>; // nombre tal como aparece en el plan, si cambia por fase
   basic: boolean;
   sets: T3<number>;
   reps: T3<string>;
-  rest: T3<number>;
+  rest: T3<number>; // en superseries: descanso después de la segunda
   perSide?: boolean;
   unit: 'reps' | 's' | 'm';
   load: LoadKind | T3<LoadKind>; // por fase si cambia el implemento
+  pair?: string; // "A1", "A2"… para superseries
+  power?: boolean; // ejercicio de potencia (se omite con estado "Cansada")
   note?: string;
 }
-export interface Routine { id: RoutineId; name: string; focus: string; minutes: string; warmup: WarmupId; items: Rx[] }
+export interface Finisher { name: string; info: string; items: Drill[] }
+export interface Routine { id: RoutineId; name: string; focus: string; minutes: string; warmup: WarmupId; items: Rx[]; finisher?: Finisher }
 
 const same = <T,>(v: T): T3<T> => [v, v, v];
+/** Descanso corto entre la primera y la segunda de una superserie. */
+export const PAIR_TRANSITION = 30;
 
 export const ROUTINES: Record<RoutineId, Routine> = {
   A: {
-    id: 'A', name: 'Pesas A · Inferior', focus: 'Glúteo y pierna', minutes: '65–70 min', warmup: 'inf',
+    id: 'A', name: 'Pesas A · Inferior', focus: 'Glúteo y pierna', minutes: '60–65 min', warmup: 'inf',
     items: [
-      { key: 'sentadilla', ex: ['sentadilla-goblet', 'sentadilla-barra', 'sentadilla-barra'], basic: true, sets: [3, 4, 4], reps: ['10–12', '8–10', '5–6'], rest: [90, 150, 180], unit: 'reps', load: ['mancuerna', 'barra', 'barra'], note: 'Goblet en fase 1, con barra en fases 2 y 3' },
-      { key: 'hip-thrust', ex: same('hip-thrust'), basic: true, sets: [3, 4, 4], reps: ['10–12', '8–10', '6–8'], rest: [90, 120, 150], unit: 'reps', load: 'barra' },
-      { key: 'rumano', ex: same('peso-muerto-rumano'), basic: false, sets: [3, 3, 3], reps: ['10–12', '8–10', '6–8'], rest: [90, 90, 120], unit: 'reps', load: 'barra' },
-      { key: 'bulgara', ex: same('sentadilla-bulgara'), basic: false, sets: [2, 3, 3], reps: ['8–10', '8–10', '6–8'], rest: [60, 90, 90], perSide: true, unit: 'reps', load: 'mancuerna' },
-      { key: 'curl-femoral', ex: same('curl-femoral'), basic: false, sets: [3, 3, 3], reps: ['10–12', '10–12', '8–10'], rest: same(60), unit: 'reps', load: 'maquinaPierna' },
-      { key: 'abduccion', ex: same('abduccion'), basic: false, sets: [2, 2, 3], reps: ['15–20', '15–20', '12–15'], rest: same(45), unit: 'reps', load: 'maquinaPierna' },
-      { key: 'talones', ex: same('elevacion-talones'), basic: false, sets: [2, 3, 3], reps: ['12–15', '12–15', '10–12'], rest: same(45), unit: 'reps', load: 'maquinaPierna' },
-      { key: 'lateral', ex: ['plancha-lateral', 'copenhague', 'copenhague'], basic: false, sets: [2, 2, 2], reps: ['20–30', '15–20', '20–25'], rest: same(45), perSide: true, unit: 's', load: 'corporal', note: 'Plancha lateral en fase 1, Copenhague en fases 2 y 3' },
+      { key: 'salto-largo', ex: same('salto-largo'), basic: false, sets: [3, 3, 4], reps: same('3'), rest: same(60), unit: 'reps', load: 'corporal', power: true },
+      { key: 'sentadilla', ex: same('sentadilla-barra'), basic: true, sets: [3, 4, 4], reps: ['8–10', '6–8', '4–6'], rest: [120, 150, 180], unit: 'reps', load: 'barra', note: 'Con barra desde la fase 1 (ya adaptada)' },
+      { key: 'hip-thrust', ex: same('hip-thrust'), basic: true, sets: [3, 4, 4], reps: ['8–10', '8–10', '6–8'], rest: [90, 120, 150], unit: 'reps', load: 'barra' },
+      { key: 'rumano', ex: same('peso-muerto-rumano'), basic: false, sets: [3, 3, 3], reps: ['8–10', '8–10', '6–8'], rest: [90, 90, 120], unit: 'reps', load: 'barra', pair: 'A1' },
+      { key: 'talones', ex: same('talones-1-pierna'), basic: false, sets: [3, 3, 3], reps: ['10–12', '10–12', '8–10'], rest: [90, 90, 120], perSide: true, unit: 'reps', load: 'mancuerna', pair: 'A2' },
+      { key: 'bulgara', ex: same('sentadilla-bulgara'), basic: false, sets: [2, 3, 3], reps: ['8–10', '8–10', '6–8'], rest: same(75), perSide: true, unit: 'reps', load: 'mancuerna', pair: 'B1' },
+      { key: 'abduccion', ex: same('abduccion'), basic: false, sets: [2, 3, 3], reps: ['15–20', '12–15', '12–15'], rest: same(75), unit: 'reps', load: 'maquinaPierna', pair: 'B2' },
+      { key: 'curl-femoral', ex: same('curl-femoral'), basic: false, sets: [3, 3, 3], reps: ['10–12', '8–10', '8–10'], rest: same(60), unit: 'reps', load: 'maquinaPierna', pair: 'C1' },
+      { key: 'copenhague', ex: same('copenhague'), basic: false, sets: [2, 2, 3], reps: ['15–20', '20–25', '20–25'], rest: same(60), perSide: true, unit: 's', load: 'corporal', pair: 'C2' },
     ],
   },
   B: {
-    id: 'B', name: 'Pesas B · Superior + core', focus: 'Espalda, empuje y core', minutes: '60 min', warmup: 'sup',
+    id: 'B', name: 'Pesas B · Superior + core', focus: 'Empuje, espalda y core', minutes: '55–60 min', warmup: 'sup',
     items: [
-      { key: 'jalon', ex: same('jalon-pecho'), basic: true, sets: [3, 4, 4], reps: ['10–12', '8–10', '6–8'], rest: [90, 120, 150], unit: 'reps', load: 'superior', note: 'O dominada asistida' },
-      { key: 'press', ex: ['press-mancuernas', 'press-banca', 'press-banca'], basic: true, sets: [3, 4, 4], reps: ['10–12', '8–10', '5–6'], rest: [90, 120, 150], unit: 'reps', load: ['superior', 'barra', 'barra'], note: 'Mancuernas en fase 1, press de banca en fases 2 y 3' },
-      { key: 'remo-polea', ex: same('remo-polea'), basic: false, sets: [3, 3, 3], reps: ['10–12', '10–12', '8–10'], rest: same(90), unit: 'reps', load: 'superior' },
-      { key: 'militar', ex: same('press-militar'), basic: false, sets: [2, 3, 3], reps: ['10–12', '8–10', '6–8'], rest: [90, 90, 120], unit: 'reps', load: 'superior' },
-      { key: 'remo-1-brazo', ex: same('remo-1-brazo'), basic: false, sets: [2, 3, 3], reps: ['10–12', '10–12', '8–10'], rest: same(60), perSide: true, unit: 'reps', load: 'superior' },
-      { key: 'lateral', ex: same('elevacion-lateral'), basic: false, sets: [2, 3, 3], reps: ['12–15', '12–15', '10–12'], rest: same(45), unit: 'reps', load: 'superior' },
-      { key: 'face-pull', ex: same('face-pull'), basic: false, sets: [2, 2, 2], reps: same('15'), rest: same(45), unit: 'reps', load: 'superior' },
-      { key: 'pallof', ex: same('pallof'), basic: false, sets: [2, 3, 3], reps: ['10', '10', '12'], rest: same(45), perSide: true, unit: 'reps', load: 'superior' },
-      { key: 'lenador', ex: same('lenador'), basic: false, sets: [2, 2, 3], reps: same('10'), rest: same(45), perSide: true, unit: 'reps', load: 'superior' },
+      { key: 'balon', ex: same('lanzamiento-balon'), basic: false, sets: [3, 3, 4], reps: ['5', '5', '4'], rest: same(45), unit: 'reps', load: 'corporal', power: true },
+      { key: 'press', ex: same('press-banca'), basic: true, sets: [3, 4, 4], reps: ['8–10', '6–8', '4–6'], rest: [120, 120, 150], unit: 'reps', load: 'barra', pair: 'A1', note: 'Con barra desde la fase 1 (ya adaptada)' },
+      { key: 'jalon', ex: same('jalon-pecho'), basic: true, sets: [3, 4, 4], reps: ['8–10', '6–8', '5–6'], rest: [120, 120, 150], unit: 'reps', load: 'superior', pair: 'A2', note: 'O dominada asistida' },
+      { key: 'militar', ex: same('press-militar'), basic: false, sets: [3, 3, 3], reps: ['8–10', '8–10', '6–8'], rest: same(90), unit: 'reps', load: 'superior', pair: 'B1' },
+      { key: 'remo-1-brazo', ex: same('remo-1-brazo'), basic: false, sets: [3, 4, 3], reps: ['10–12', '8–10', '8–10'], rest: same(90), perSide: true, unit: 'reps', load: 'superior', pair: 'B2' },
+      { key: 'lateral', ex: same('elevacion-lateral'), basic: false, sets: [2, 3, 3], reps: ['12–15', '12–15', '10–12'], rest: same(45), unit: 'reps', load: 'superior', pair: 'C1' },
+      { key: 'face-pull', ex: same('face-pull'), basic: false, sets: [2, 3, 3], reps: ['15', '15', '12–15'], rest: same(45), unit: 'reps', load: 'superior', pair: 'C2' },
+      { key: 'pallof', ex: same('pallof'), basic: false, sets: [2, 3, 3], reps: ['10', '10', '12'], rest: same(45), perSide: true, unit: 'reps', load: 'superior', pair: 'D1' },
+      { key: 'lenador', ex: same('lenador'), basic: false, sets: [2, 3, 3], reps: same('10'), rest: same(45), perSide: true, unit: 'reps', load: 'superior', pair: 'D2' },
     ],
+    finisher: {
+      name: 'Remate B (opcional)', info: "5′ AMRAP: todas las rondas que salgan con buena técnica. No en descarga ni con estado Regular o Cansada.",
+      items: [
+        { ex: 'flexiones', text: '6 flexiones inclinadas' },
+        { ex: 'escaladores', text: '10 escaladores c/l' },
+        { ex: 'plancha', text: '20 s plancha' },
+      ],
+    },
   },
   C: {
-    id: 'C', name: 'Pesas C · Full body + potencia', focus: 'Potencia, bisagra y cuerpo completo', minutes: '60–65 min', warmup: 'full',
+    id: 'C', name: 'Pesas C · Full body + potencia', focus: 'Potencia, bisagra y cuerpo completo', minutes: '55–60 min', warmup: 'full',
     items: [
-      { key: 'cajon', ex: same('salto-cajon'), basic: false, sets: [3, 3, 4], reps: ['5', '5', '4'], rest: [60, 75, 90], unit: 'reps', load: 'corporal' },
-      { key: 'peso-muerto', ex: same('peso-muerto'), basic: true, sets: [3, 4, 4], reps: ['6', '6–8', '4–5'], rest: [120, 150, 180], unit: 'reps', load: 'barra', note: 'Fase 1: 6 reps de técnica con RIR 4' },
-      { key: 'prensa', ex: same('prensa'), basic: false, sets: [3, 3, 3], reps: ['12–15', '10–12', '8–10'], rest: [90, 90, 120], unit: 'reps', load: 'maquinaPierna' },
-      { key: 'step-up', ex: same('step-up'), basic: false, sets: [2, 3, 3], reps: ['10', '8–10', '8'], rest: [60, 75, 75], perSide: true, unit: 'reps', load: 'mancuerna' },
-      { key: 'flexiones', ex: same('flexiones'), basic: false, sets: [3, 3, 3], reps: ['6–10', '8–12', '8–12'], rest: same(60), unit: 'reps', load: 'corporal', note: 'Inclinadas: bajar la altura cada 2 semanas' },
-      { key: 'remo-inclinado', ex: same('remo-inclinado'), basic: false, sets: [3, 3, 3], reps: ['10–12', '10', '8–10'], rest: [60, 75, 75], unit: 'reps', load: 'mancuerna' },
-      { key: 'hiper', ex: same('hiperextensiones'), basic: false, sets: [2, 3, 3], reps: ['12', '12', '10–12'], rest: same(60), unit: 'reps', load: 'corporal' },
-      { key: 'granjero', ex: same('granjero'), basic: false, sets: [2, 3, 3], reps: ['30', '30', '40'], rest: same(60), unit: 'm', load: 'mancuerna' },
-      { key: 'dead-bug', ex: same('dead-bug'), basic: false, sets: [2, 2, 2], reps: ['8', '10', '10'], rest: same(30), perSide: true, unit: 'reps', load: 'corporal' },
+      { key: 'cajon', ex: same('salto-cajon'), basic: false, sets: [3, 3, 4], reps: ['5', '5', '4'], rest: [60, 75, 90], unit: 'reps', load: 'corporal', power: true },
+      { key: 'peso-muerto', ex: same('peso-muerto'), basic: true, sets: [3, 4, 4], reps: ['6–8', '5–6', '3–5'], rest: [120, 150, 180], unit: 'reps', load: 'barra' },
+      { key: 'swing', ex: same('swing-kettlebell'), basic: false, sets: same(3), reps: ['12', '15', '12'], rest: same(60), unit: 'reps', load: 'mancuerna', power: true, note: 'Fase 3: kettlebell más pesada' },
+      { key: 'prensa', ex: same('prensa'), basic: false, sets: same(3), reps: ['10–12', '8–10', '6–8'], rest: same(90), unit: 'reps', load: 'maquinaPierna', pair: 'A1' },
+      { key: 'flexiones', ex: same('flexiones'), basic: false, sets: same(3), reps: same('8–12'), rest: same(90), unit: 'reps', load: 'corporal', pair: 'A2', note: 'Inclinadas: bajar la altura cada 2 semanas' },
+      { key: 'step-up', ex: same('step-up'), basic: false, sets: [2, 3, 3], reps: ['8–10', '8–10', '8'], rest: same(75), perSide: true, unit: 'reps', load: 'mancuerna', pair: 'B1' },
+      { key: 'remo-inclinado', ex: same('remo-inclinado'), basic: false, sets: same(3), reps: ['10–12', '10', '8–10'], rest: same(75), unit: 'reps', load: 'mancuerna', pair: 'B2' },
+      { key: 'hiper', ex: same('hiperextensiones'), basic: false, sets: [2, 3, 3], reps: ['12', '12', '10–12'], rest: same(60), unit: 'reps', load: 'corporal', pair: 'C1' },
+      { key: 'granjero', ex: same('granjero'), basic: false, sets: [2, 3, 3], reps: ['30', '30', '40'], rest: same(60), unit: 'm', load: 'mancuerna', pair: 'C2' },
     ],
+    finisher: {
+      name: 'Remate C (opcional)', info: "EMOM 6′ (cada minuto empieza uno nuevo). No en descarga ni con estado Regular o Cansada.",
+      items: [
+        { ex: 'swing-kettlebell', text: 'Minutos impares: 10 swings' },
+        { ex: 'skipping', text: 'Minutos pares: 20 s de skipping + 6 sentadillas con salto' },
+      ],
+    },
   },
 };
 
-// ---------- Calentamientos y circuitos ----------
-export interface Drill { ex?: string; text: string }
+// ---------- Calentamientos (formato RAMP) y circuitos ----------
+const E = 'Elevar', AM = 'Activar y movilizar', P = 'Potenciar';
 export const WARMUPS: Record<WarmupId, { name: string; items: Drill[] }> = {
   inf: { name: 'Calentamiento inferior', items: [
-    { text: "5′ bici o caminata inclinada" },
-    { ex: 'puente-gluteo', text: 'Puente de glúteo 2 × 12' },
-    { ex: 'caminata-lateral', text: 'Caminata lateral con banda 2 × 10 c/l' },
-    { ex: 'balanceo-pierna', text: 'Balanceo de pierna 10 c/l' },
-    { ex: 'mejor-del-mundo', text: 'Estiramiento "el mejor del mundo" 5 c/l' },
-    { ex: 'sentadilla-aire', text: 'Sentadilla al aire con pausa × 8' },
+    { phase: E, text: "4′ bici o remo suave" },
+    { phase: AM, ex: 'caminata-lateral', text: 'Caminata lateral con banda 10 c/l' },
+    { phase: AM, ex: 'mejor-del-mundo', text: '"El mejor del mundo" 4 c/l' },
+    { phase: AM, ex: 'sentadilla-cosaca', text: 'Sentadilla cosaca 5 c/l' },
+    { phase: AM, ex: 'puente-gluteo', text: 'Puente de glúteo 10 con pausa' },
+    { phase: P, ex: 'sentadilla-salto', text: '2 × 3 sentadillas con salto' },
+    { phase: P, ex: 'sentadilla-barra', text: 'Aproximación: barra sola × 8, 50 % × 5, 70 % × 3' },
   ] },
   sup: { name: 'Calentamiento superior', items: [
-    { ex: 'circulos-brazos', text: 'Círculos de brazos 10 + 10' },
-    { ex: 'separacion-banda', text: 'Separación con banda × 15' },
-    { ex: 'flexion-escapular', text: 'Flexiones escapulares × 10' },
-    { ex: 'libro-abierto', text: 'Rotación torácica (libro abierto) 8 c/l' },
-    { ex: 'face-pull', text: 'Face pull con banda × 15' },
+    { phase: E, text: "3′ remo o jumping jacks" },
+    { phase: AM, ex: 'libro-abierto', text: 'Libro abierto 6 c/l' },
+    { phase: AM, ex: 'separacion-banda', text: 'Separación con banda × 15' },
+    { phase: AM, ex: 'flexion-escapular', text: 'Flexiones escapulares × 10' },
+    { phase: AM, ex: 'face-pull', text: 'Face pull con banda × 12' },
+    { phase: P, ex: 'lanzamiento-balon', text: '2 × 5 lanzamientos livianos al pecho' },
+    { phase: P, ex: 'press-banca', text: 'Aproximación de press: barra × 10, 50 % × 5, 70 % × 3' },
   ] },
   full: { name: 'Calentamiento full body', items: [
-    { ex: 'jumping-jacks', text: 'Jumping jacks 30 s' },
-    { ex: 'inchworm', text: 'Inchworm × 5' },
-    { ex: 'mejor-del-mundo', text: '"El mejor del mundo" 4 c/l' },
-    { ex: 'skipping', text: 'Skipping 2 × 15 m' },
-    { ex: 'pogo', text: 'Saltitos de tobillo (pogo) 2 × 10' },
-    { ex: 'sentadilla-goblet', text: 'Sentadilla goblet liviana × 8' },
+    { phase: E, ex: 'jumping-jacks', text: 'Jumping jacks 30 s' },
+    { phase: E, ex: 'skipping', text: 'Skipping 2 × 15 m' },
+    { phase: AM, ex: 'inchworm', text: 'Inchworm × 5' },
+    { phase: AM, ex: 'mejor-del-mundo', text: '"El mejor del mundo" 4 c/l' },
+    { phase: AM, ex: 'bisagra-palo', text: 'Bisagra con palo × 10' },
+    { phase: P, ex: 'pogo', text: 'Saltitos de tobillo (pogo) 2 × 10' },
+    { phase: P, ex: 'swing-kettlebell', text: 'Swing liviano × 10' },
+    { phase: P, ex: 'peso-muerto', text: 'Aproximación de peso muerto: 40 % × 5, 60 % × 3, 75 % × 2' },
   ] },
   run: { name: 'Calentamiento de trote', items: [
-    { text: "5′ caminata rápida" },
-    { ex: 'balanceo-pierna', text: 'Balanceo de pierna 10 c/l' },
-    { ex: 'skipping', text: 'Skipping 2 × 15 m' },
-    { ex: 'talones-gluteo', text: 'Talones al glúteo 2 × 15 m' },
-    { ex: 'zancada-caminando', text: 'Zancada caminando 8 c/l' },
-    { text: '2 progresivos de 15 s' },
+    { phase: E, text: "5′ caminata rápida o trote muy suave" },
+    { phase: AM, ex: 'balanceo-pierna', text: 'Balanceo de pierna 10 c/l' },
+    { phase: AM, ex: 'zancada-caminando', text: 'Zancada caminando con rotación 6 c/l' },
+    { phase: P, ex: 'skipping', text: 'Skipping 2 × 15 m' },
+    { phase: P, ex: 'talones-gluteo', text: 'Talones al glúteo 2 × 15 m' },
+    { phase: P, ex: 'pogo', text: 'Pogo 2 × 10' },
+    { phase: P, text: '2 progresivos de 15 s' },
   ] },
   row: { name: 'Calentamiento de remo', items: [
-    { ex: 'libro-abierto', text: 'Libro abierto 6 c/l' },
-    { ex: 'gato-vaca', text: 'Gato-vaca × 8' },
-    { ex: 'dead-bug', text: 'Dead bug 8 c/l' },
-    { ex: 'palada-banda', text: 'Palada con banda 15 c/l' },
-    { ex: 'flexor-cadera', text: 'Flexor de cadera 30 s c/l' },
+    { phase: E, text: "3′ remo muy suave" },
+    { phase: AM, ex: 'libro-abierto', text: 'Libro abierto 6 c/l' },
+    { phase: AM, ex: 'gato-vaca', text: 'Gato-vaca × 8' },
+    { phase: AM, ex: 'flexor-cadera', text: 'Flexor de cadera 30 s c/l' },
+    { phase: AM, ex: 'palada-banda', text: 'Palada con banda 12 c/l' },
+    { phase: P, text: '3 × 5 paladas fuertes en el remoergómetro' },
   ] },
 };
 
 export const PREVENTIVE = {
   name: 'Circuito preventivo',
-  info: 'Después de cada trote, 2 rondas, ~10′. Previene periostitis y dolor de rodilla.',
+  info: 'Después de cada trote, 2 rondas, ~10′. Previene periostitis y dolor de rodilla; la fuerza del tobillo ayuda a la economía de carrera.',
   items: [
-    { ex: 'elevacion-talones', text: 'Elevación de talones × 15' },
+    { ex: 'talones-1-pierna', text: 'Elevación de talones a 1 pierna × 12 c/l' },
     { ex: 'tibiales-pared', text: 'Tibiales en pared × 15' },
+    { ex: 'pogo', text: 'Saltitos de tobillo (pogo) × 15' },
     { ex: 'puente-1-pierna', text: 'Puente a 1 pierna 10 c/l' },
     { ex: 'plancha-lateral', text: 'Plancha lateral 20 s c/l' },
     { ex: 'caminata-lateral', text: 'Caminata lateral con banda 10 c/l' },
@@ -168,7 +216,7 @@ export const MOBILITY = {
     { ex: 'gato-vaca', text: 'Gato-vaca 8' },
     { ex: 'libro-abierto', text: 'Libro abierto 8 c/l' },
     { ex: 'flexor-cadera', text: 'Flexor de cadera 30 s c/l' },
-    { ex: 'dead-bug', text: 'Dead bug 10 c/l' },
+    { ex: 'sentadilla-cosaca', text: 'Sentadilla cosaca 5 c/l' },
     { ex: 'plancha-lateral', text: 'Plancha lateral 25 s c/l' },
     { ex: 'puente-gluteo', text: 'Puente de glúteo 15' },
     { ex: 'escaladores', text: 'Escaladores 20' },
@@ -193,17 +241,19 @@ export const COOLDOWN_STEP: CStep = { name: 'Vuelta a la calma', sec: min(5), zo
 export interface CardioDef { title: string; summary: string; main: CBlock[]; noHr?: boolean }
 
 /** Martes · fácil Z2 (minutos por semana). */
-export const RUN_EASY_MIN = [20, 22, 25, 20, 28, 30, 32, 25, 35, 35, 38, 25];
+export const RUN_EASY_MIN = [22, 25, 28, 22, 30, 32, 34, 25, 35, 36, 38, 25];
+/** Rectas al final del trote fácil: 4 × (20 s progresivos sin objetivo de pulso + 40 s caminando), salvo en descarga. */
+export const STRIDES: CRepeat = { repeat: 4, steps: [{ name: 'Recta progresiva', sec: 20 }, walk(40)] };
 
 export const RUN_QUALITY: CardioDef[] = [
-  { title: 'Intervalos trote/caminata', summary: "6 × (2′ trote Z2 + 1′ caminata)", main: [{ repeat: 6, steps: [run(2), walk(60)] }] },
-  { title: 'Intervalos trote/caminata', summary: "5 × (3′ + 1′)", main: [{ repeat: 5, steps: [run(3), walk(60)] }] },
+  { title: 'Intervalos trote/caminata', summary: "5 × (3′ trote Z2 + 1′ caminata)", main: [{ repeat: 5, steps: [run(3), walk(60)] }] },
   { title: 'Intervalos trote/caminata', summary: "4 × (4′ + 1′)", main: [{ repeat: 4, steps: [run(4), walk(60)] }] },
-  { title: 'Descarga', summary: "Descarga: 3 × (5′ + 1′)", main: [{ repeat: 3, steps: [run(5), walk(60)] }] },
   { title: 'Intervalos largos', summary: "3 × (6′ + 90″ caminata)", main: [{ repeat: 3, steps: [run(6), walk(90)] }] },
+  { title: 'Descarga', summary: "Descarga: 3 × (5′ + 1′)", main: [{ repeat: 3, steps: [run(5), walk(60)] }] },
+  { title: 'Bloques largos', summary: "2 × (10′ Z2 + 2′ caminata)", main: [{ repeat: 2, steps: [run(10), walk(120)] }] },
   { title: 'Progresivo', summary: "Progresivo: 15′ Z2 + 10′ Z3", main: [{ name: 'Trote Z2', sec: min(15), zone: 2 }, { name: 'Trote Z3', sec: min(10), zone: 3 }] },
   { title: 'Intervalos Z3', summary: "5 × (3′ Z3 + 2′ suave Z1)", main: [{ repeat: 5, steps: [run(3, 3), easy(120)] }] },
-  { title: 'Control', summary: "Control: 20′ continuos Z2", main: [{ name: 'Trote continuo', sec: min(20), zone: 2 }] },
+  { title: 'Control', summary: "Control: 25′ continuos Z2", main: [{ name: 'Trote continuo', sec: min(25), zone: 2 }] },
   { title: 'Intervalos Z3', summary: "4 × (5′ Z3 + 2′ suave)", main: [{ repeat: 4, steps: [run(5, 3), easy(120)] }] },
   { title: 'Intervalos Z4', summary: "6 × (2′ Z4 + 2′ suave)", main: [{ repeat: 6, steps: [run(2, 4), easy(120)] }] },
   { title: 'Tempo', summary: "Tempo 2 × (10′ Z3 + 3′ suave)", main: [{ repeat: 2, steps: [run(10, 3), easy(180)] }] },
@@ -225,11 +275,11 @@ export const DEFAULT_HR = { max: 195, rest: 65 };
 // ---------- Semana tipo ----------
 export type SessionKind = 'pesas' | 'trote-facil' | 'remo-tecnico' | 'trote-calidad' | 'descanso';
 export const WEEK_TEMPLATE: { dow: string; label: string }[] = [
-  { dow: 'Lun', label: 'Pesas A · Inferior (65–70 min)' },
-  { dow: 'Mar', label: 'Trote fácil Z2 + circuito preventivo' },
-  { dow: 'Mié', label: 'Pesas B · Superior + core (60 min)' },
+  { dow: 'Lun', label: 'Pesas A · Inferior (60–65 min)' },
+  { dow: 'Mar', label: 'Trote fácil Z2 + rectas + circuito preventivo' },
+  { dow: 'Mié', label: 'Pesas B · Superior + core (55–60 min)' },
   { dow: 'Jue', label: "Remo técnico Z2 (opcional) o movilidad 20′" },
-  { dow: 'Vie', label: 'Pesas C · Full body + potencia (60–65 min)' },
+  { dow: 'Vie', label: 'Pesas C · Full body + potencia (55–60 min)' },
   { dow: 'Sáb', label: 'Trote de calidad + remo de intervalos opcional' },
   { dow: 'Dom', label: "Descanso: caminata suave 30–45′" },
 ];
@@ -249,7 +299,7 @@ export const SPECIAL_DATES: Record<string, string> = {
 // ---------- Estado del día ----------
 export const DAY_STATUS_RULES = {
   bien: 'Body Battery ≥ 50 y estado de VFC equilibrado → sesión normal.',
-  regular: 'Body Battery 25–49 o una noche de mal sueño → misma sesión con RIR +1.',
-  cansada: 'Body Battery < 25, VFC "baja" 2 días seguidos, enfermedad o dolor → 1 serie menos por ejercicio (mínimo 1), RIR +2; cardio al 70 % del tiempo y sin pasar de Z2.',
+  regular: 'Body Battery 25–49 o una noche de mal sueño → misma sesión con RIR +1, sin remate.',
+  cansada: 'Body Battery < 25, VFC "baja" 2 días seguidos, enfermedad o dolor → 1 serie menos por ejercicio (mínimo 1), RIR +2, sin potencia ni remate (la activación de core sí); cardio al 70 % del tiempo y sin pasar de Z2.',
   alerta: 'Dolor articular agudo, mareo o dolor en el pecho: parar y consultar.',
 };

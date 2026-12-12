@@ -162,3 +162,10 @@ table { width: 100%; border-collapse: collapse; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 .chip.sync-ok { background: #dff3e7; color: #1d6b3e; } .chip.sync-syncing { background: var(--soft); color: var(--primary); }
 .chip.sync-offline, .chip.sync-off, .chip.sync-signed-out { background: var(--soft); color: var(--muted); } .chip.sync-error { background: #fde0dc; color: #a33222; }
+
+/* Superseries, potencia y fases RAMP */
+.pair { display: inline-block; min-width: 2em; padding: 0 .35em; border-radius: 6px; background: var(--primary); color: #fff; font-size: .8em; text-align: center; vertical-align: middle; }
+.pair.power { background: var(--accent); }
+.ex.paired { border-left: 4px solid var(--primary); }
+.ex.skipped { opacity: .6; }
+.checklist li.ramp { list-style: none; margin: .6rem 0 .1rem; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--primary); }

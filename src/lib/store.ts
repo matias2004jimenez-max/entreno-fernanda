@@ -5,9 +5,9 @@ import { DEFAULT_HR, type RoutineId } from '../data/plan.ts';
 
 export interface SetLog { kg: number | null; reps: number | null; done: boolean }
 export interface ExLog { ex: string; top: number; sets: SetLog[] }
-export interface StrengthLog { type: 'pesas'; routine: RoutineId; week: number; warmup: number[]; items: Record<string, ExLog>; done: boolean; updated: number }
-export interface CardioLog { type: 'cardio'; id: string; week: number; minutes: number | null; km: number | null; hrAvg: number | null; rpe: number | null; extra: number[]; done: boolean; updated: number }
-export interface SimpleLog { type: 'simple'; id: string; checks: number[]; done: boolean; updated: number }
+export interface StrengthLog { type: 'pesas'; routine: RoutineId; week: number; core?: number[]; warmup: number[]; items: Record<string, ExLog>; finisher?: number[]; done: boolean; updated: number }
+export interface CardioLog { type: 'cardio'; id: string; week: number; core?: number[]; warmup?: number[]; minutes: number | null; km: number | null; hrAvg: number | null; rpe: number | null; extra: number[]; done: boolean; updated: number }
+export interface SimpleLog { type: 'simple'; id: string; core?: number[]; checks: number[]; done: boolean; updated: number }
 export type Log = StrengthLog | CardioLog | SimpleLog;
 
 export interface DayCheck { bb: number | null; hrv: 'equilibrada' | 'desequilibrada' | 'baja' | null; badSleep: boolean; hrvLow2: boolean; sick: boolean; override: DayStatus | null; updated?: number }

@@ -14,13 +14,14 @@ export const dayStatus = (d: Data, date: string): DayStatus => d.checks[date]?.o
 export const STATUS_LABEL: Record<DayStatus, string> = { bien: 'Bien', regular: 'Regular', cansada: 'Cansada' };
 export const STATUS_EFFECT: Record<DayStatus, string> = {
   bien: 'Sesión normal.',
-  regular: 'Misma sesión con RIR +1.',
-  cansada: '1 serie menos por ejercicio, RIR +2; cardio al 70 % del tiempo y sin pasar de Z2.',
+  regular: 'Misma sesión con RIR +1, sin remate.',
+  cansada: '1 serie menos por ejercicio, RIR +2, sin potencia ni remate; cardio al 70 % del tiempo y sin pasar de Z2.',
 };
 
 // ---------- Series, reps y RIR ----------
 export function setsFor(rx: Rx, week: number, status: DayStatus): number {
   const w = WEEK_INFO[week - 1];
+  if (rx.power && status === 'cansada') return 0; // "Cansada": sin potencia
   let n = rx.sets[w.phase - 1];
   if (w.extraSetBasics && rx.basic) n += 1;
   if (w.deload) n = Math.max(1, Math.ceil(n * 0.6));

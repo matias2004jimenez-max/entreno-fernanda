@@ -1,22 +1,29 @@
 // Sesión activa: pesas, cardio, movilidad o descanso.
-import { WARMUPS, PREVENTIVE, MOBILITY, ROUTINES, isRepeat, type Drill, type RoutineId } from '../data/plan.ts';
+// Orden de cada día con entrenamiento: activación de core → calentamiento → sesión.
+import { WARMUPS, PREVENTIVE, MOBILITY, ROUTINES, CORE_ACTIVATION, PAIR_TRANSITION, isRepeat, drillText, type Drill, type RoutineId, type Rx, type Phase } from '../data/plan.ts';
 import { EX_BY_ID } from '../data/exercises.ts';
 import { planPos, sessionInfo, fmtLong, type SessionType } from '../lib/schedule.ts';
 import { get, save, getLog, logKey, type StrengthLog, type CardioLog, type SimpleLog, type ExLog } from '../lib/store.ts';
 import { dayStatus, setsFor, repsFor, restFor, exFor, loadFor, rirFor, topOf, unitLabel, suggest, fmtKg, STATUS_LABEL, STATUS_EFFECT } from '../lib/training.ts';
 import { cardioPlan, zoneBpm, totalSec, fmtDur, fitSteps, fitSport, fitWorkoutName, fitFileName, type CardioId } from '../lib/cardio.ts';
 import { esc, $, $$, num, exThumb, startRest, stopRest, keepAwake, toast, download } from '../ui.ts';
-
 import { FIT } from '../lib/fitcodec.ts';
 
-function checklist(title: string, items: Drill[], checked: number[], group: string, open = true, info = '') {
+function checklist(title: string, items: Drill[], checked: number[], group: string, phase: Phase, open = true, info = '') {
+  let lastPhase: string | undefined;
   return `<details class="card checklist" ${open ? 'open' : ''}><summary><h2>${esc(title)}</h2><span class="count" data-count="${group}">${checked.length}/${items.length}</span></summary>
     ${info ? `<p class="muted small">${esc(info)}</p>` : ''}
-    <ul>${items.map((it, i) => `<li><label class="check">
+    <ul>${items.map((it, i) => {
+      const head = it.phase && it.phase !== lastPhase ? `<li class="ramp">${esc(it.phase)}</li>` : '';
+      lastPhase = it.phase;
+      return `${head}<li><label class="check">
       <input type="checkbox" data-group="${group}" data-i="${i}" ${checked.includes(i) ? 'checked' : ''}>
       ${it.ex ? exThumb(it.ex, 'mini') : '<span class="mini noimg" aria-hidden="true">·</span>'}
-      <span>${esc(it.text)}${it.ex ? ` <a class="info" href="#/ej/${it.ex}" aria-label="Ver ejercicio">ⓘ</a>` : ''}</span></label></li>`).join('')}</ul></details>`;
+      <span>${esc(drillText(it, phase))}${it.ex ? ` <a class="info" href="#/ej/${it.ex}" aria-label="Ver ejercicio">ⓘ</a>` : ''}</span></label></li>`;
+    }).join('')}</ul></details>`;
 }
+const coreList = (checked: number[], phase: Phase) =>
+  checklist(CORE_ACTIVATION.name, CORE_ACTIVATION.items, checked, 'core', phase, !checked.length, CORE_ACTIVATION.info);
 const toggle = (arr: number[], i: number, on: boolean) => (on ? [...new Set([...arr, i])].sort((a, b) => a - b) : arr.filter((x) => x !== i));
 
 function head(date: string, title: string, sub: string, week: number) {
@@ -36,13 +43,17 @@ export function renderSession(root: HTMLElement, date: string, id: SessionType) 
 }
 
 // ---------- Pesas ----------
+/** Compañero de superserie (A1 ↔ A2). */
+const partnerOf = (items: Rx[], rx: Rx) => (rx.pair ? items.find((x) => x.pair && x !== rx && x.pair[0] === rx.pair![0]) : undefined);
+
 function strength(root: HTMLElement, date: string, rid: RoutineId, week: number) {
   const d = get();
   const r = ROUTINES[rid];
   const st = dayStatus(d, date);
+  const pos = planPos(date)!;
   const key = logKey(date, `pesas-${rid}`);
-  const existing = d.logs[key] as StrengthLog | undefined;
-  const log: StrengthLog = existing ?? { type: 'pesas', routine: rid, week, warmup: [], items: {}, done: false, updated: Date.now() };
+  const log: StrengthLog = (d.logs[key] as StrengthLog | undefined) ?? { type: 'pesas', routine: rid, week, warmup: [], items: {}, done: false, updated: Date.now() };
+  log.core ??= []; log.finisher ??= [];
   // Ajusta las filas por serie al número de series de hoy (sin borrar lo ya anotado).
   r.items.forEach((rx) => {
     const n = setsFor(rx, week, st);
@@ -53,24 +64,33 @@ function strength(root: HTMLElement, date: string, rid: RoutineId, week: number)
     if (it.sets.length > n) it.sets = it.sets.filter((s, i) => i < n || s.done);
   });
   const persist = () => save((dd) => { log.updated = Date.now(); dd.logs[key] = log; });
-  const pos = planPos(date)!;
+  const showFinisher = !!r.finisher && !pos.info.deload && st === 'bien';
 
   root.innerHTML = `${head(date, r.name, `${r.focus} · ${r.minutes} · RIR ${rirFor(week, st)}${pos.info.deload ? ' · Descarga' : ''}`, week)}
-    ${checklist(WARMUPS[r.warmup].name, WARMUPS[r.warmup].items, log.warmup, 'warmup', !log.warmup.length)}
+    ${coreList(log.core, pos.phase)}
+    ${checklist(WARMUPS[r.warmup].name, WARMUPS[r.warmup].items, log.warmup, 'warmup', pos.phase, !log.warmup.length)}
     ${r.items.map((rx, idx) => {
       const exId = exFor(rx, week);
       const e = EX_BY_ID[exId];
       const it = log.items[rx.key];
-      const sug = suggest(d, exId, rx, date, week);
-      const corporal = loadFor(rx, week) === 'corporal';
       const reps = repsFor(rx, week);
       const u = unitLabel(rx);
-      return `<section class="card ex" data-key="${rx.key}">
+      const partner = partnerOf(r.items, rx);
+      const pairTag = rx.pair ? `<span class="pair" title="Superserie">${rx.pair}</span> ` : rx.power ? '<span class="pair power" title="Potencia">⚡</span> ' : '';
+      const restTxt = rx.pair?.endsWith('1') && partner ? `luego ${esc(EX_BY_ID[exFor(partner, week)].name.toLowerCase())}` : `descanso ${restFor(rx, week)} s`;
+      if (!it.sets.length) {
+        return `<section class="card ex skipped" data-key="${rx.key}"><div class="exhead">${exThumb(exId)}<div><h2>${pairTag}${esc(e.name)}</h2>
+          <p class="rx muted">Hoy se omite: con estado "Cansada" no se hace potencia.</p></div></div></section>`;
+      }
+      const sug = suggest(d, exId, rx, date, week);
+      const corporal = loadFor(rx, week) === 'corporal';
+      return `<section class="card ex ${rx.pair ? 'paired' : ''}" data-key="${rx.key}">
         <div class="exhead">${exThumb(exId)}
-          <div><h2>${rx.basic ? '<span class="star" title="Básico">★</span> ' : ''}${esc(e.name)}</h2>
-          <p class="rx"><b>${it.sets.length} × ${esc(reps)}${u !== 'reps' ? ' ' + u : ''}</b>${rx.perSide ? ' c/l' : ''} · descanso ${restFor(rx, week)} s</p></div></div>
+          <div><h2>${pairTag}${rx.basic ? '<span class="star" title="Básico">★</span> ' : ''}${esc(e.name)}</h2>
+          <p class="rx"><b>${it.sets.length} × ${esc(reps)}${u !== 'reps' ? ' ' + u : ''}</b>${rx.perSide ? ' c/l' : ''} · ${restTxt}</p></div></div>
         <p class="cue">${esc(e.cue)}</p>
         ${rx.note ? `<p class="muted small">${esc(rx.note)}</p>` : ''}
+        ${rx.power ? '<p class="muted small">Potencia: rápido y con técnica perfecta, nunca al fallo.</p>' : ''}
         <details class="small"><summary>Alternativa y detalles</summary><p><b>Alternativa:</b> ${esc(e.alt)}</p><p><b>Músculos:</b> ${esc(e.muscles)}</p><a href="#/ej/${exId}">Ver ficha</a></details>
         ${!corporal ? `<p class="sug ${sug.up ? 'up' : ''}">${sug.up ? '⬆ ' : ''}${esc(sug.text)}</p>` : ''}
         <table class="sets"><thead><tr><th>Serie</th>${corporal ? '' : '<th>kg</th>'}<th>${u === 'reps' ? 'Reps' : u === 's' ? 'Seg.' : 'Metros'}</th><th></th></tr></thead><tbody>
@@ -82,11 +102,20 @@ function strength(root: HTMLElement, date: string, rid: RoutineId, week: number)
         <p class="muted small">Ejercicio ${idx + 1} de ${r.items.length}</p>
       </section>`;
     }).join('')}
+    ${showFinisher ? checklist(r.finisher!.name, r.finisher!.items, log.finisher, 'finisher', pos.phase, true, r.finisher!.info) : ''}
     <button class="btn big" id="finish">${log.done ? '✓ Sesión terminada' : 'Terminar sesión'}</button>`;
 
-  bindChecklist(root, (g, i, on) => { if (g === 'warmup') { log.warmup = toggle(log.warmup, i, on); persist(); } }, { warmup: WARMUPS[r.warmup].items.length });
+  bindChecklist(root, (g, i, on) => {
+    if (g === 'warmup') log.warmup = toggle(log.warmup, i, on);
+    else if (g === 'core') log.core = toggle(log.core ?? [], i, on);
+    else if (g === 'finisher') log.finisher = toggle(log.finisher ?? [], i, on);
+    persist();
+  }, { warmup: WARMUPS[r.warmup].items.length, core: CORE_ACTIVATION.items.length, finisher: r.finisher?.items.length ?? 0 });
 
-  $$('.ex', root).forEach((card) => {
+  const cardOf = (rx: Rx) => $(`.ex[data-key="${rx.key}"]`, root);
+  const scrollTo = (el: Element | null) => { if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400); };
+
+  $$('.ex:not(.skipped)', root).forEach((card) => {
     const k = card.dataset.key!;
     const rx = r.items.find((x) => x.key === k)!;
     const it = log.items[k];
@@ -118,14 +147,38 @@ function strength(root: HTMLElement, date: string, rid: RoutineId, week: number)
       s.done = !s.done;
       tr.classList.toggle('done', s.done); b.setAttribute('aria-pressed', String(s.done));
       persist();
-      if (s.done) {
-        const lastSet = i === it.sets.length - 1;
-        const lastEx = rx === r.items[r.items.length - 1];
-        if (!(lastSet && lastEx)) startRest(restFor(rx, week), lastSet ? 'Descanso · sigue el próximo ejercicio' : `Descanso · ${EX_BY_ID[it.ex].name}`);
-        if (lastSet) { const next = card.nextElementSibling as HTMLElement | null; if (next?.classList.contains('ex')) setTimeout(() => next.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400); }
-      }
+      if (s.done) afterSet(rx, i, card);
     });
   });
+
+  /** Qué viene después de una serie: superserie, descanso o próximo ejercicio. */
+  function afterSet(rx: Rx, i: number, card: HTMLElement) {
+    const it = log.items[rx.key];
+    const partner = partnerOf(r.items, rx);
+    const pIt = partner ? log.items[partner.key] : undefined;
+    const name = (x: Rx) => EX_BY_ID[exFor(x, week)].name;
+    const nextCard = () => { let n = card.nextElementSibling; while (n && !(n.classList.contains('ex') && !n.classList.contains('skipped'))) n = n.nextElementSibling; return n; };
+    const isFirst = !!rx.pair?.endsWith('1');
+    const lastOwn = i === it.sets.length - 1;
+    // Primera de la superserie y la segunda tiene esa serie: transición corta.
+    if (isFirst && partner && pIt && i < pIt.sets.length) {
+      startRest(PAIR_TRANSITION, `Pasa a ${name(partner)} · serie ${i + 1}`);
+      scrollTo(cardOf(partner));
+      return;
+    }
+    // Segunda de la superserie: descanso completo y vuelta a la primera si le quedan series.
+    if (!isFirst && partner && pIt && i + 1 < pIt.sets.length && pIt.sets.some((x) => !x.done)) {
+      startRest(restFor(rx, week), `Descanso · vuelve a ${name(partner)}`);
+      scrollTo(cardOf(partner));
+      return;
+    }
+    const doneAll = lastOwn && (!pIt || pIt.sets.every((x) => x.done));
+    const after = rx.pair && isFirst && partner ? cardOf(partner).nextElementSibling : nextCard();
+    const lastEx = !after || !after.classList.contains('ex');
+    if (!(doneAll && lastEx)) startRest(restFor(rx, week), doneAll ? 'Descanso · sigue el próximo ejercicio' : `Descanso · ${name(rx)}`);
+    if (doneAll) scrollTo(isFirst ? nextCard() : nextCard());
+  }
+
   $('#finish', root).addEventListener('click', () => {
     log.done = true; persist(); stopRest(); keepAwake(false);
     toast('¡Sesión guardada! 💪'); location.hash = `#/d/${date}`;
@@ -164,22 +217,24 @@ function cardio(root: HTMLElement, date: string, id: CardioId, week: number) {
   const d = get();
   const st = dayStatus(d, date);
   const info = sessionInfo(id, week);
+  const pos = planPos(date)!;
   const key = logKey(date, id);
   const log: CardioLog = (d.logs[key] as CardioLog) ?? { type: 'cardio', id, week, minutes: null, km: null, hrAvg: null, rpe: null, extra: [], done: false, updated: Date.now() };
-  const warm: number[] = (log as any).warmup ?? [];
+  log.warmup ??= []; log.core ??= [];
   const isRun = id.startsWith('trote');
   const wu = WARMUPS[isRun ? 'run' : 'row'];
   const p = cardioPlan(id, week, st);
-  const persist = () => save((dd) => { log.updated = Date.now(); (log as any).warmup = warm; dd.logs[key] = log; });
+  const persist = () => save((dd) => { log.updated = Date.now(); dd.logs[key] = log; });
 
   root.innerHTML = `${head(date, info.title, p.title, week)}
-    ${checklist(wu.name, wu.items, warm, 'warmup', !warm.length)}
-    <section class="card"><h2>Bloques</h2>${p.adjusted ? '<p class="note st-cansada">Ajustado por "Cansada": 70 % del tiempo y máximo Z2.</p>' : ''}
+    ${coreList(log.core, pos.phase)}
+    ${checklist(wu.name, wu.items, log.warmup, 'warmup', pos.phase, !log.warmup.length)}
+    <section class="card"><h2>Bloques</h2>${p.adjusted ? '<p class="note st-cansada">Ajustado por "Cansada": 70 % del tiempo, máximo Z2 y sin rectas.</p>' : ''}
       ${week === 12 && id === 'trote-calidad' && st === 'cansada' ? '<p class="note st-cansada">Con estado "Cansada" conviene mover el test 5K a otro día.</p>' : ''}
       ${blocksHtml(id, week, st)}
       <button class="btn ghost" id="fit">⬇ Bajar a Garmin (.FIT)</button>
       <p class="small"><a href="#/garmin">¿Cómo cargarlo al reloj?</a></p></section>
-    ${isRun ? checklist(PREVENTIVE.name, PREVENTIVE.items, log.extra, 'extra', true, PREVENTIVE.info) : ''}
+    ${isRun ? checklist(PREVENTIVE.name, PREVENTIVE.items, log.extra, 'extra', pos.phase, true, PREVENTIVE.info) : ''}
     <section class="card" id="logf"><h2>Registro</h2>
       <div class="grid2">
         <label>Tiempo (min)<input type="number" inputmode="decimal" name="minutes" value="${log.minutes ?? ''}" placeholder="${Math.round(totalSec(p.blocks) / 60)}"></label>
@@ -196,13 +251,14 @@ function cardio(root: HTMLElement, date: string, id: CardioId, week: number) {
   };
   pace();
   bindChecklist(root, (g, i, on) => {
-    if (g === 'warmup') { const n = toggle(warm, i, on); warm.length = 0; warm.push(...n); }
+    if (g === 'warmup') log.warmup = toggle(log.warmup ?? [], i, on);
+    else if (g === 'core') log.core = toggle(log.core ?? [], i, on);
     else log.extra = toggle(log.extra, i, on);
     persist();
-  }, { warmup: wu.items.length, extra: PREVENTIVE.items.length });
+  }, { warmup: wu.items.length, core: CORE_ACTIVATION.items.length, extra: PREVENTIVE.items.length });
   $('#logf', root).addEventListener('change', (e) => {
     const t = e.target as HTMLInputElement;
-    if (t.name in log) (log as any)[t.name] = num(t.value);
+    if (['minutes', 'km', 'hrAvg', 'rpe'].includes(t.name)) (log as any)[t.name] = num(t.value);
     persist(); pace();
   });
   $('#fit', root).addEventListener('click', () => { const f = fitFor(id, week, st); download(f.name, f.data); toast(`Descargado ${f.name}`); });
@@ -213,14 +269,20 @@ export const paceStr = (min: number, km: number) => { const s = Math.round((min 
 // ---------- Movilidad y descanso ----------
 function simple(root: HTMLElement, date: string, id: SessionType, week: number) {
   const info = sessionInfo(id, week);
+  const pos = planPos(date)!;
   const key = logKey(date, id);
   const log: SimpleLog = (getLog<SimpleLog>(date, id)) ?? { type: 'simple', id, checks: [], done: false, updated: Date.now() };
+  log.core ??= [];
   const persist = () => save((dd) => { log.updated = Date.now(); dd.logs[key] = log; });
   const isMob = id === 'movilidad';
   root.innerHTML = `${head(date, info.title, info.sub, week)}
-    ${isMob ? checklist(MOBILITY.name, MOBILITY.items, log.checks, 'm', true, MOBILITY.info)
+    ${isMob ? coreList(log.core, pos.phase) + checklist(MOBILITY.name, MOBILITY.items, log.checks, 'm', pos.phase, true, MOBILITY.info)
       : `<section class="card"><p>Día de descanso. Caminata suave de 30 a 45 minutos.</p><p class="muted small">Descansar también es parte del plan.</p></section>`}
     <button class="btn big" id="finish">${log.done ? '✓ Hecho' : isMob ? 'Terminar movilidad' : 'Caminata hecha'}</button>`;
-  bindChecklist(root, (_g, i, on) => { log.checks = toggle(log.checks, i, on); persist(); }, { m: MOBILITY.items.length });
+  bindChecklist(root, (g, i, on) => {
+    if (g === 'core') log.core = toggle(log.core ?? [], i, on);
+    else log.checks = toggle(log.checks, i, on);
+    persist();
+  }, { m: MOBILITY.items.length, core: CORE_ACTIVATION.items.length });
   $('#finish', root).addEventListener('click', () => { log.done = true; persist(); toast('Guardado'); location.hash = `#/d/${date}`; });
 }

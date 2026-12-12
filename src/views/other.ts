@@ -1,5 +1,5 @@
 // Plan, Ejercicios, Garmin y Progreso.
-import { PHASES, WEEK_INFO, PROGRESSION_RULES, ROUTINES, WARMUPS, PREVENTIVE, MOBILITY, ZONES, DAY_STATUS_RULES, type Zone } from '../data/plan.ts';
+import { PHASES, WEEK_INFO, PROGRESSION_RULES, ROUTINES, WARMUPS, PREVENTIVE, MOBILITY, CORE_ACTIVATION, ZONES, DAY_STATUS_RULES, type Zone } from '../data/plan.ts';
 import { EXERCISES, EX_BY_ID, CATEGORIES, type Category } from '../data/exercises.ts';
 import { sessionsFor, weekDates, weekStart, fmtShort, dowShort, today, planPos, type Session } from '../lib/schedule.ts';
 import { get, save, exportJSON, importJSON, type StrengthLog, type CardioLog } from '../lib/store.ts';
@@ -19,7 +19,9 @@ export function renderPlan(root: HTMLElement) {
   const d = get();
   const cur = planPos(today())?.week;
   root.innerHTML = `<header class="dayhead"><p class="eyebrow">14 dic 2026 – 7 mar 2027</p><h1>Plan de 12 semanas</h1>
-    <p class="muted">Pesas 3 veces y trote 2 veces por semana fijos; remo cuando se pueda.</p></header>
+    <p class="muted">Pesas 3 veces y trote 2 veces por semana fijos; remo cuando se pueda. Cada día: activación de core → calentamiento → sesión.</p></header>
+    <details class="card"><summary><h2>${esc(CORE_ACTIVATION.name)} (todos los días)</h2></summary><p class="muted small">${esc(CORE_ACTIVATION.info)}</p>
+      <ol class="small">${CORE_ACTIVATION.items.map((i) => `<li>${esc(typeof i.text === 'string' ? i.text : i.text.join(' · '))}</li>`).join('')}</ol></details>
     ${PHASES.map((ph) => `<section class="phase"><h2>Fase ${ph.n} · ${esc(ph.name)}</h2><p class="muted small">${esc(ph.dates)} · ${esc(ph.focus)}</p>
       ${WEEK_INFO.filter((w) => w.phase === ph.n).map((w) => {
         const dates = weekDates(w.n);
@@ -62,6 +64,8 @@ export function renderExercise(root: HTMLElement, id: string) {
   Object.values(ROUTINES).forEach((r) => r.items.forEach((rx) => { if (rx.ex.includes(id)) where.push(r.name); }));
   Object.values(WARMUPS).forEach((w) => { if (w.items.some((i) => i.ex === id)) where.push(w.name); });
   if (PREVENTIVE.items.some((i) => i.ex === id)) where.push(PREVENTIVE.name);
+  if (CORE_ACTIVATION.items.some((i) => i.ex === id)) where.push(CORE_ACTIVATION.name);
+  Object.values(ROUTINES).forEach((r) => { if (r.finisher?.items.some((i) => i.ex === id)) where.push(r.finisher.name); });
   if (MOBILITY.items.some((i) => i.ex === id)) where.push(MOBILITY.name);
   const hist = loadHistory(id);
   root.innerHTML = `<a class="back" href="#/ejercicios">← Ejercicios</a>

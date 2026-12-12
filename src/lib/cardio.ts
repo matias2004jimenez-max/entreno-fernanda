@@ -1,5 +1,5 @@
 import {
-  ZONES, WARMUP_STEP, COOLDOWN_STEP, RUN_EASY_MIN, RUN_QUALITY, ROW_TECH_MIN, ROW_INTERVALS, WEEK_INFO,
+  ZONES, WARMUP_STEP, COOLDOWN_STEP, RUN_EASY_MIN, RUN_QUALITY, ROW_TECH_MIN, ROW_INTERVALS, WEEK_INFO, STRIDES,
   isRepeat, type CBlock, type CStep, type Zone,
 } from '../data/plan.ts';
 
@@ -37,6 +37,8 @@ export function cardioPlan(id: CardioId, week: number, status: DayStatus = 'bien
   }
   const adjusted = status === 'cansada';
   if (adjusted) main = main.map((b) => tire(b));
+  // Rectas al final del trote fácil, salvo en descarga o con estado "Cansada".
+  if (id === 'trote-facil' && !WEEK_INFO[week - 1].deload && !adjusted) { main = [...main, STRIDES]; title += ' + rectas'; }
   return { id, week, sport, title, short, blocks: [WARMUP_STEP, ...main, COOLDOWN_STEP], noHr, adjusted };
 }
 
