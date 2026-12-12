@@ -62,7 +62,7 @@ function bindStatus(root: HTMLElement, date: string, rerender: () => void) {
   if (!card) return;
   const upd = (f: (c: DayCheck) => void) => save((d) => {
     const c = (d.checks[date] ??= { bb: null, hrv: null, badSleep: false, hrvLow2: false, sick: false, override: null });
-    f(c);
+    f(c); c.updated = Date.now();
   });
   card.addEventListener('change', (e) => {
     const t = e.target as HTMLInputElement;
@@ -126,7 +126,7 @@ export function renderDay(root: HTMLElement, date: string, isToday: boolean) {
     bindStatus(root, date, draw);
     $$('[data-fri]', root).forEach((c) => c.addEventListener('change', () => {
       const f = (c as HTMLElement).dataset.fri!;
-      save((dd) => { dd.closedFridays = (c as HTMLInputElement).checked ? [...new Set([...dd.closedFridays, f])] : dd.closedFridays.filter((x) => x !== f); });
+      save((dd) => { dd.closedFridays = (c as HTMLInputElement).checked ? [...new Set([...dd.closedFridays, f])] : dd.closedFridays.filter((x) => x !== f); dd.settingsUpdated = Date.now(); });
       draw();
     }));
   };

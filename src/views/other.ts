@@ -10,6 +10,7 @@ import { isDone } from './day.ts';
 import { fitFor, blocksHtml, paceStr } from './session.ts';
 
 import { FIT } from '../lib/fitcodec.ts';
+import { syncCardHtml, mountSyncCard } from './sync.ts';
 
 const SHORT: Record<string, string> = { 'pesas-A': 'A', 'pesas-B': 'B', 'pesas-C': 'C', 'trote-facil': 'Trote', 'trote-calidad': 'Calidad', 'remo-tecnico': 'Remo', movilidad: 'Mov.', 'remo-intervalos': 'Remo', descanso: 'Desc.' };
 
@@ -160,6 +161,7 @@ export function renderGarmin(root: HTMLElement) {
     const t = e.target as HTMLInputElement;
     const v = num(t.value);
     save((dd) => {
+      dd.settingsUpdated = Date.now();
       if (t.name === 'age') dd.hr.age = v;
       else if ((t.name === 'max' || t.name === 'rest') && v && v > 30 && v < 240) dd.hr[t.name] = v;
     });
@@ -168,7 +170,7 @@ export function renderGarmin(root: HTMLElement) {
   $('#tanaka', root).addEventListener('click', () => {
     const age = get().hr.age;
     if (!age) { toast('Primero anota la edad'); return; }
-    save((dd) => { dd.hr.max = tanaka(age); }); renderGarmin(root); toast(`FC máx estimada: ${tanaka(age)}`);
+    save((dd) => { dd.hr.max = tanaka(age); dd.settingsUpdated = Date.now(); }); renderGarmin(root); toast(`FC máx estimada: ${tanaka(age)}`);
   });
 }
 
@@ -211,12 +213,14 @@ export function renderProgress(root: HTMLElement) {
         ${runs.map((r) => `<tr><td>${fmtShort(r.date)}</td><td>${esc(SHORT[r.id] ?? r.id)}</td><td>${r.minutes ?? '—'}′</td><td>${r.km ?? '—'}</td><td>${r.minutes && r.km && r.id.startsWith('trote') ? paceStr(r.minutes, r.km) : '—'}</td><td>${r.hrAvg ?? '—'}</td><td>${r.rpe ?? '—'}</td></tr>`).join('')}
       </tbody></table>` : '<p class="muted small">Aún no hay trotes ni remos registrados.</p>'}
     </section>
+    ${syncCardHtml()}
     <section class="card"><h2>Respaldo</h2>
-      <p class="small muted">Los datos se guardan solo en este teléfono. Exporta un respaldo de vez en cuando, o para pasar los datos a otro teléfono.</p>
+      <p class="small muted">Copia de todos los datos en un archivo. Sirve como seguridad extra o para pasar los datos sin sincronización.</p>
       <button class="btn" id="exp">⬇ Exportar respaldo (JSON)</button>
       <label class="btn ghost file">⬆ Importar respaldo<input type="file" accept="application/json,.json" id="imp" hidden></label>
     </section>`;
 
+  mountSyncCard(root);
   $('#exp', root).addEventListener('click', () => download(`entreno-fernanda-${t}.json`, exportJSON(), 'application/json'));
   $('#imp', root).addEventListener('change', async (e) => {
     const f = (e.target as HTMLInputElement).files?.[0];

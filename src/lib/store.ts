@@ -10,19 +10,20 @@ export interface CardioLog { type: 'cardio'; id: string; week: number; minutes: 
 export interface SimpleLog { type: 'simple'; id: string; checks: number[]; done: boolean; updated: number }
 export type Log = StrengthLog | CardioLog | SimpleLog;
 
-export interface DayCheck { bb: number | null; hrv: 'equilibrada' | 'desequilibrada' | 'baja' | null; badSleep: boolean; hrvLow2: boolean; sick: boolean; override: DayStatus | null }
+export interface DayCheck { bb: number | null; hrv: 'equilibrada' | 'desequilibrada' | 'baja' | null; badSleep: boolean; hrvLow2: boolean; sick: boolean; override: DayStatus | null; updated?: number }
 
 export interface Data {
   version: 1;
   hr: { max: number; rest: number; age: number | null };
   closedFridays: string[];
+  settingsUpdated: number; // cuándo cambió hr o closedFridays (para sincronizar)
   logs: Record<string, Log>; // clave: "AAAA-MM-DD|sesión"
   checks: Record<string, DayCheck>; // por fecha
   updated: number;
 }
 
 const KEY = 'entreno-fernanda:v1';
-const blank = (): Data => ({ version: 1, hr: { ...DEFAULT_HR, age: null }, closedFridays: [], logs: {}, checks: {}, updated: Date.now() });
+export const blank = (): Data => ({ version: 1, hr: { ...DEFAULT_HR, age: null }, closedFridays: [], settingsUpdated: 0, logs: {}, checks: {}, updated: Date.now() });
 
 let data: Data = load();
 const listeners = new Set<() => void>();

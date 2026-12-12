@@ -8,7 +8,8 @@ import { today, type SessionType } from './lib/schedule.ts';
 import { renderDay } from './views/day.ts';
 import { renderSession } from './views/session.ts';
 import { renderPlan, renderLibrary, renderExercise, renderGarmin, renderProgress } from './views/other.ts';
-import { initRest, keepAwake, $$ } from './ui.ts';
+import { initRest, keepAwake, toast, $$ } from './ui.ts';
+import { initSync } from './lib/sync.ts';
 
 const view = document.getElementById('view')!;
 
@@ -32,6 +33,12 @@ function route() {
 window.addEventListener('hashchange', route);
 initRest();
 route();
+
+// Si llegan datos del otro teléfono, se redibuja la pantalla (salvo en plena sesión, para no perder lo que se escribe).
+initSync(() => {
+  if (location.hash.startsWith('#/s/')) toast('Llegaron datos del otro teléfono');
+  else route();
+});
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));

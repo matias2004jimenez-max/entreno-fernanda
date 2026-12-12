@@ -3,3 +3,4 @@ dist
 t.fit
 t.zip
 *.log
+.env.local

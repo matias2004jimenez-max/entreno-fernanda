@@ -7,7 +7,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "icons": "node scripts/make-icons.mjs",
-    "test": "node tests/fit.test.js && node tests/verify-fit.mts && node tests/rules.test.mts"
+    "test": "node tests/fit.test.js && node tests/verify-fit.mts && node tests/rules.test.mts && node tests/merge.test.mts",
+    "mock-supabase": "node tests/mock-supabase.mjs"
   },
   "devDependencies": {
     "@garmin/fitsdk": "^21.223.0",
@@ -16,6 +17,7 @@
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",
-    "@fontsource/barlow-condensed": "^5.3.1"
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.0"
   }
 }

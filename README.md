@@ -33,8 +33,29 @@ npm run icons      # regenerar los íconos PNG
 - **iPhone (Safari):** abre la dirección → botón Compartir → **Agregar a inicio**.
 Después de abrirla una vez con internet, funciona sin señal.
 
-## Datos
-Por ahora los registros viven en cada teléfono (localStorage). Para pasarlos a otro teléfono:
-Progreso → Exportar respaldo, y en el otro → Importar respaldo.
-Para sincronizar automáticamente entre teléfonos (y que Matías vea los registros), el siguiente paso es
-conectar `src/lib/store.ts` a un backend (Supabase o Firebase): todas las escrituras ya pasan por `save()`.
+## Datos y sincronización entre teléfonos
+Los registros se guardan en el teléfono (funciona sin señal) y, si está configurado Supabase, se sincronizan
+solos con la nube: al abrir la app, al volver a ella, cada 2 minutos y pocos segundos después de cada cambio.
+Si dos teléfonos editan la misma sesión, gana la edición más reciente; sesiones distintas se juntan sin perder nada.
+También queda el respaldo manual: Progreso → Exportar / Importar respaldo.
+
+### Configurar Supabase (una vez, gratis)
+1. Crea una cuenta y un proyecto en https://supabase.com (plan Free).
+2. **SQL Editor → New query**: pega el contenido de `supabase/schema.sql` y presiona **Run**.
+3. **Authentication → Sign In / Providers → Email**: deja activado Email.
+   **Authentication → Emails → Magic Link**: agrega el código al correo, por ejemplo
+   `<p>Tu código para Entreno: <b>{{ .Token }}</b></p>` (la app pide el código, no usa el enlace).
+4. **Authentication → URL Configuration → Site URL**: pon la dirección de GitHub Pages.
+5. **Project Settings → API**: copia *Project URL* y la clave *anon / publishable*.
+   - En el computador: copia `.env.example` como `.env.local` y pega ambos valores.
+   - En GitHub: Settings → Secrets and variables → Actions → **Variables**: crea `SUPABASE_URL` y `SUPABASE_ANON_KEY`.
+   La clave anon es pública por diseño; lo que protege los datos son las reglas de `supabase/schema.sql`
+   (cada cuenta solo lee y escribe lo suyo).
+6. En cada teléfono: Progreso → Sincronización → correo → código → **Entrar**. Usa el mismo correo en todos.
+
+Nota: el correo que manda Supabase por defecto tiene un límite bajo de envíos por hora; para uso personal alcanza.
+
+### Probar sin Supabase
+`npm run mock-supabase` levanta un Supabase de prueba en el puerto 54399 (código siempre `123456`).
+Compila con `VITE_SUPABASE_URL=http://localhost:54399 VITE_SUPABASE_ANON_KEY=prueba npm run build` y abre la app
+en dos puertos distintos (`npx vite preview --port 4181 --bypass-lock` y `--port 4182`) como si fueran dos teléfonos.
