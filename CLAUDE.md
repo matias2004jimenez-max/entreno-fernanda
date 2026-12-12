@@ -7,7 +7,7 @@ App para el celular (PWA instalable) que guía el plan de entrenamiento de Ferna
 - `REFERENCIAS.md`: apps open source de GitHub revisadas y qué tomar de cada una.
 - `src/fit.js`: codificador de entrenos Garmin (.FIT) y de .zip, sin dependencias. **Ya probado**: los archivos que genera pasan la verificación de CRC y se decodifican sin errores con el SDK oficial de Garmin (`garmin-fit-sdk` de Python). No se ha probado en un reloj físico todavía.
 - `tests/fit.test.js`: genera un .fit y un .zip de ejemplo (`node tests/fit.test.js`).
-- `assets/img/`: 45 imágenes de ejercicios (WebP, 480 px) de free-exercise-db, dominio público (Unlicense).
+- `assets/img/`: 60 imágenes de ejercicios (WebP, 480 px): 58 de free-exercise-db, dominio público (Unlicense), y 2 ilustraciones propias. Todos los ejercicios del plan tienen imagen (ver REFERENCIAS.md).
 
 ## Lo que debe hacer la app
 1. **Hoy**: sesión del día según la fecha (semana n/12, fase), botón para empezar, tira de la semana con lo hecho.
