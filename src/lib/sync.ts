@@ -71,12 +71,31 @@ export async function initSync(onRemote: () => void) {
   setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, 120000);
   const c = await sb();
   c.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN') setTimeout(syncNow, 0); if (ev === 'SIGNED_OUT') setState({ status: 'signed-out', email: undefined }); });
+  await fromEmailLink(c);
   await syncNow();
 }
 
-// ---------- Inicio de sesión con código por correo ----------
+/** Si la app se abrió desde el enlace del correo (#access_token=…), inicia sesión con él y va a Progreso. */
+async function fromEmailLink(c: SupabaseClient) {
+  const h = location.hash;
+  if (!/(^#|&)(access_token|error_description)=/.test(h)) return;
+  const p = new URLSearchParams(h.slice(1));
+  history.replaceState(null, '', location.pathname + location.search + '#/progreso');
+  const access_token = p.get('access_token'), refresh_token = p.get('refresh_token');
+  if (access_token && refresh_token) {
+    const { error } = await c.auth.setSession({ access_token, refresh_token });
+    if (error) setState({ status: 'error', error: error.message });
+  } else {
+    setState({ status: 'error', error: 'El enlace no sirvió (puede que haya vencido). Pide uno nuevo.' });
+  }
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+}
+
+// ---------- Inicio de sesión por correo (enlace, o código si la plantilla lo incluye) ----------
 export async function sendCode(email: string) {
-  const { error } = await (await sb()).auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+  setState({ error: undefined });
+  const emailRedirectTo = location.origin + location.pathname;
+  const { error } = await (await sb()).auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo } });
   if (error) throw error;
 }
 export async function verifyCode(email: string, token: string) {
