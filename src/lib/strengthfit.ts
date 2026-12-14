@@ -4,7 +4,7 @@
 import { ROUTINES, PAIR_TRANSITION, type RoutineId, type Rx } from '../data/plan.ts';
 import { EX_BY_ID } from '../data/exercises.ts';
 import { setsFor, repsFor, restFor, exFor, topOf } from './training.ts';
-import { blockLabel, prepSteps, type DayStatus, type FitStep } from './cardio.ts';
+import { blockLabel, type DayStatus, type FitStep } from './cardio.ts';
 
 const DAY: Record<RoutineId, string> = { A: 'lun', B: 'mie', C: 'vie' };
 export const STRENGTH_IDS: RoutineId[] = ['A', 'B', 'C'];
@@ -30,7 +30,8 @@ function setStep(rx: Rx, week: number): FitStep {
 const rest = (sec: number, name = 'Descanso'): FitStep => ({ name, sec, int: 'rest' });
 
 export function strengthFitSteps(r: RoutineId, week: number, status: DayStatus = 'bien'): FitStep[] {
-  const out: FitStep[] = prepSteps(ROUTINES[r].warmup, week);
+  // Solo las series: el core y el calentamiento se siguen en la app.
+  const out: FitStep[] = [];
   const repeat = (steps: FitStep[], n: number) => {
     if (n <= 0) return;
     const from = out.length;
@@ -52,6 +53,5 @@ export function strengthFitSteps(r: RoutineId, week: number, status: DayStatus =
       repeat([setStep(a, week), rest(restFor(a, week))], na);
     }
   }
-  out.push({ name: 'Vuelta a la calma', int: 'cooldown' });
   return out;
 }

@@ -75,13 +75,14 @@ export function prepSteps(w: WarmupId, week: number): FitStep[] {
 }
 
 export function fitSteps(plan: CardioPlan, hr: HR): FitStep[] {
-  // Trote: core y calentamiento dinámico antes de los bloques (el remo va como genérico y no se toca).
-  const out: FitStep[] = plan.sport === 'run' ? prepSteps('run', plan.week) : [];
+  // En el reloj va solo el trabajo real: sin core, calentamiento ni vuelta a la calma (esos se siguen en la app).
+  const out: FitStep[] = [];
   const add = (s: CStep) => out.push({
     name: s.name, sec: s.sec, m: s.m, int: s.int,
     hr: plan.noHr && !s.int ? undefined : s.zone ? zoneBpm(s.zone, hr) : undefined,
   });
   for (const b of plan.blocks) {
+    if (!isRepeat(b) && (b.int === 'warmup' || b.int === 'cooldown')) continue;
     if (isRepeat(b)) {
       const from = out.length;
       b.steps.forEach(add);
