@@ -79,8 +79,9 @@ export function fitSteps(plan: CardioPlan, hr: HR): FitStep[] {
 
 const DAY_FILE: Record<CardioId, string> = { 'trote-facil': 'mar-trote-facil', 'remo-tecnico': 'jue-remo-tecnico', 'trote-calidad': 'sab-trote-calidad', 'remo-intervalos': 'sab-remo-intervalos' };
 export const CARDIO_IDS: CardioId[] = ['trote-facil', 'remo-tecnico', 'trote-calidad', 'remo-intervalos'];
-const pad = (n: number) => String(n).padStart(2, '0');
-export const fitWorkoutName = (p: CardioPlan) => `S${pad(p.week)} ${p.short}${p.adjusted ? ' suave' : ''}`;
-export const fitFileName = (p: CardioPlan) => `S${pad(p.week)}-${DAY_FILE[p.id]}${p.adjusted ? '-suave' : ''}.fit`;
+/** Bloque de la semana: B1–B3 (3 semanas iguales) o D1–D3 (descarga). Los entrenos se repiten dentro del bloque. */
+export const blockLabel = (week: number) => `${WEEK_INFO[week - 1].deload ? 'D' : 'B'}${WEEK_INFO[week - 1].phase}`;
+export const fitWorkoutName = (p: CardioPlan) => `${blockLabel(p.week)} ${p.short}${p.adjusted ? ' suave' : ''}`;
+export const fitFileName = (p: CardioPlan) => `${blockLabel(p.week)}-${DAY_FILE[p.id]}${p.adjusted ? '-suave' : ''}.fit`;
 /** Deporte FIT: trote = 1 (running); remo = 0 (generic). */
 export const fitSport = (p: CardioPlan) => (p.sport === 'run' ? 1 : 0);

@@ -22,17 +22,18 @@ export const PHASES: PhaseInfo[] = [
 
 export interface WeekInfo { n: number; phase: Phase; rir: string; extraSetBasics: boolean; deload: boolean; note: string }
 export const WEEK_INFO: WeekInfo[] = [
-  { n: 1, phase: 1, rir: '2', extraSetBasics: false, deload: false, note: 'Entrada al bloque (ya adaptada)' },
-  { n: 2, phase: 1, rir: '2', extraSetBasics: false, deload: false, note: 'Navidad: si el gimnasio cierra el vie 25, Pesas C pasa al sábado y el trote de calidad al domingo' },
-  { n: 3, phase: 1, rir: '2', extraSetBasics: true, deload: false, note: 'Año nuevo: mismo ajuste el vie 1 ene' },
+  // Bloques: 3 semanas iguales (mismos ejercicios, series y trotes; solo sube la carga con la doble progresión) + 1 de descarga.
+  { n: 1, phase: 1, rir: '2', extraSetBasics: false, deload: false, note: 'Bloque 1, semana 1 de 3 (ya adaptada)' },
+  { n: 2, phase: 1, rir: '2', extraSetBasics: false, deload: false, note: 'Bloque 1, semana 2 de 3 · Navidad: si el gimnasio cierra el vie 25, Pesas C pasa al sábado y el trote de calidad al domingo' },
+  { n: 3, phase: 1, rir: '2', extraSetBasics: false, deload: false, note: 'Bloque 1, semana 3 de 3 · Año nuevo: mismo ajuste el vie 1 ene' },
   { n: 4, phase: 1, rir: '4', extraSetBasics: false, deload: true, note: 'Descarga (60 % de las series). Control 1 el dom 10 ene' },
-  { n: 5, phase: 2, rir: '2', extraSetBasics: false, deload: false, note: '' },
-  { n: 6, phase: 2, rir: '2', extraSetBasics: false, deload: false, note: '' },
-  { n: 7, phase: 2, rir: '1', extraSetBasics: true, deload: false, note: '' },
+  { n: 5, phase: 2, rir: '2', extraSetBasics: false, deload: false, note: 'Bloque 2, semana 1 de 3' },
+  { n: 6, phase: 2, rir: '2', extraSetBasics: false, deload: false, note: 'Bloque 2, semana 2 de 3' },
+  { n: 7, phase: 2, rir: '2', extraSetBasics: false, deload: false, note: 'Bloque 2, semana 3 de 3' },
   { n: 8, phase: 2, rir: '4', extraSetBasics: false, deload: true, note: 'Descarga. Control 2 el dom 7 feb' },
-  { n: 9, phase: 3, rir: '2', extraSetBasics: false, deload: false, note: '' },
-  { n: 10, phase: 3, rir: '1–2', extraSetBasics: false, deload: false, note: '' },
-  { n: 11, phase: 3, rir: '1', extraSetBasics: true, deload: false, note: 'Semana más exigente' },
+  { n: 9, phase: 3, rir: '1–2', extraSetBasics: false, deload: false, note: 'Bloque 3, semana 1 de 3' },
+  { n: 10, phase: 3, rir: '1–2', extraSetBasics: false, deload: false, note: 'Bloque 3, semana 2 de 3' },
+  { n: 11, phase: 3, rir: '1–2', extraSetBasics: false, deload: false, note: 'Bloque 3, semana 3 de 3' },
   { n: 12, phase: 3, rir: '3', extraSetBasics: false, deload: true, note: 'Descarga. Test 5K el sáb 6 mar; reevaluación lun 8 mar' },
 ];
 
@@ -241,24 +242,15 @@ export const COOLDOWN_STEP: CStep = { name: 'Vuelta a la calma', sec: min(5), zo
 export interface CardioDef { title: string; summary: string; main: CBlock[]; noHr?: boolean }
 
 /** Martes · fácil Z2 (minutos por semana). */
-export const RUN_EASY_MIN = [30, 32, 34, 30, 35, 36, 38, 32, 40, 40, 42, 32];
+export const RUN_EASY_MIN = [30, 30, 30, 30, 35, 35, 35, 30, 40, 40, 40, 30];
 /** Rectas al final del trote fácil: 4 × (20 s progresivos sin objetivo de pulso + 40 s caminando), salvo en descarga. */
 export const STRIDES: CRepeat = { repeat: 4, steps: [{ name: 'Recta progresiva', sec: 20 }, walk(40)] };
 
-export const RUN_QUALITY: CardioDef[] = [
-  { title: 'Intervalos trote/caminata', summary: "6 × (4′ trote Z2 + 1′ caminata)", main: [{ repeat: 6, steps: [run(4), walk(60)] }] },
-  { title: 'Intervalos trote/caminata', summary: "5 × (5′ Z2 + 1′ caminata)", main: [{ repeat: 5, steps: [run(5), walk(60)] }] },
-  { title: 'Intervalos largos', summary: "4 × (7′ Z2 + 90″ caminata)", main: [{ repeat: 4, steps: [run(7), walk(90)] }] },
-  { title: 'Descarga', summary: "Descarga: 3 × (8′ Z2 + 2′ caminata)", main: [{ repeat: 3, steps: [run(8), walk(120)] }] },
-  { title: 'Bloques largos', summary: "3 × (10′ Z2 + 2′ caminata)", main: [{ repeat: 3, steps: [run(10), walk(120)] }] },
-  { title: 'Progresivo', summary: "Progresivo: 20′ Z2 + 10′ Z3", main: [{ name: 'Trote Z2', sec: min(20), zone: 2 }, { name: 'Trote Z3', sec: min(10), zone: 3 }] },
-  { title: 'Intervalos Z3', summary: "10′ Z2 + 5 × (3′ Z3 + 2′ suave)", main: [run(10), { repeat: 5, steps: [run(3, 3), easy(120)] }] },
-  { title: 'Control', summary: "Control: 30′ continuos Z2", main: [{ name: 'Trote continuo', sec: min(30), zone: 2 }] },
-  { title: 'Intervalos Z3', summary: "10′ Z2 + 4 × (5′ Z3 + 2′ suave)", main: [run(10), { repeat: 4, steps: [run(5, 3), easy(120)] }] },
-  { title: 'Intervalos Z4', summary: "10′ Z2 + 6 × (2′ Z4 + 2′ suave)", main: [run(10), { repeat: 6, steps: [run(2, 4), easy(120)] }] },
-  { title: 'Tempo', summary: "10′ Z2 + tempo 2 × (10′ Z3 + 3′ suave)", main: [run(10), { repeat: 2, steps: [run(10, 3), easy(180)] }] },
-  { title: 'Test 5K', summary: 'Test 5K continuo (paso por distancia, sin objetivo de pulso)', main: [{ name: 'Test 5K', m: 5000 }], noHr: true },
-];
+/** Sábado · calidad: el mismo las 3 semanas del bloque; distinto en la descarga. */
+const Q1: CardioDef = { title: 'Intervalos trote/caminata', summary: "6 × (4′ trote Z2 + 1′ caminata)", main: [{ repeat: 6, steps: [run(4), walk(60)] }] };
+const Q2: CardioDef = { title: 'Progresivo', summary: "Progresivo: 20′ Z2 + 10′ Z3", main: [{ name: 'Trote Z2', sec: min(20), zone: 2 }, { name: 'Trote Z3', sec: min(10), zone: 3 }] };
+const Q3: CardioDef = { title: 'Intervalos Z3', summary: "10′ Z2 + 4 × (5′ Z3 + 2′ suave)", main: [run(10), { repeat: 4, steps: [run(5, 3), easy(120)] }] };
+export const RUN_QUALITY: CardioDef[] = [Q1, Q1, Q1, { title: 'Descarga', summary: "Descarga: 3 × (8′ Z2 + 2′ caminata)", main: [{ repeat: 3, steps: [run(8), walk(120)] }] }, Q2, Q2, Q2, { title: 'Control', summary: "Control: 30′ continuos Z2", main: [{ name: 'Trote continuo', sec: min(30), zone: 2 }] }, Q3, Q3, Q3, { title: 'Test 5K', summary: 'Test 5K continuo (paso por distancia, sin objetivo de pulso)', main: [{ name: 'Test 5K', m: 5000 }], noHr: true }];
 
 /** Remo jueves · técnico Z2 por fase. */
 export const ROW_TECH_MIN: T3<number> = [30, 35, 40];

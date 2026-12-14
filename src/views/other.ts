@@ -3,7 +3,7 @@ import { PHASES, WEEK_INFO, PROGRESSION_RULES, ROUTINES, WARMUPS, PREVENTIVE, MO
 import { EXERCISES, EX_BY_ID, CATEGORIES, type Category } from '../data/exercises.ts';
 import { sessionsFor, weekDates, weekStart, fmtShort, dowShort, today, planPos, type Session } from '../lib/schedule.ts';
 import { get, save, exportJSON, importJSON, type StrengthLog, type CardioLog } from '../lib/store.ts';
-import { zoneBpm, tanaka, CARDIO_IDS, cardioPlan, type CardioId } from '../lib/cardio.ts';
+import { zoneBpm, tanaka, CARDIO_IDS, cardioPlan, blockLabel, type CardioId } from '../lib/cardio.ts';
 import { fmtKg } from '../lib/training.ts';
 import { esc, $, $$, num, exThumb, imgUrl, videoLink, download, toast } from '../ui.ts';
 import { isDone } from './day.ts';
@@ -124,9 +124,9 @@ export function renderGarmin(root: HTMLElement) {
     <section class="card"><h2>Entrenos para el reloj</h2>
       <label>Semana<select id="wk">${WEEK_INFO.map((w) => `<option value="${w.n}" ${w.n === gWeek ? 'selected' : ''}>Semana ${w.n} · ${fmtShort(weekStart(w.n))}</option>`).join('')}</select></label>
       <div id="wlist"></div>
-      <button class="btn" id="zipw">⬇ Bajar semana (.zip)</button>
-      <button class="btn ghost" id="zipall">⬇ Bajar plan completo (84 entrenos)</button>
-      <p class="small muted">Los .FIT de cardio llevan el pulso objetivo de cada bloque con tus zonas actuales (si cambias la FC, vuelve a bajarlos). Los de pesas traen cada serie con sus repeticiones y el descanso; los pasos sin número exacto (por lado o en metros) se pasan con el botón de vuelta.</p>
+      <button class="btn" id="zipw">⬇ Bajar el bloque de esta semana (.zip)</button>
+      <button class="btn ghost" id="zipall">⬇ Bajar todos los bloques (42 entrenos)</button>
+      <p class="small muted">Los entrenos se repiten las 3 semanas de cada bloque: en el reloj basta tener el bloque actual (7 entrenos, B1 = bloque 1, D1 = su descarga) y cambiarlos al empezar el bloque siguiente. Los .FIT de cardio llevan el pulso objetivo de cada bloque con tus zonas actuales (si cambias la FC, vuelve a bajarlos). Los de pesas traen cada serie con sus repeticiones y el descanso; los pasos sin número exacto (por lado o en metros) se pasan con el botón de vuelta.</p>
     </section>
     <section class="card"><h2>Cómo cargarlos al reloj</h2>
       <ol class="small">
@@ -160,10 +160,11 @@ export function renderGarmin(root: HTMLElement) {
   });
   $('#zipw', root).addEventListener('click', () => {
     const files = [...STRENGTH_IDS.map((r) => strengthFitFor(r, gWeek, 'bien')), ...CARDIO_IDS.map((id) => fitFor(id, gWeek, 'bien'))];
-    download(`entrenos-semana-${String(gWeek).padStart(2, '0')}.zip`, FIT.zip(files), 'application/zip');
+    download(`entrenos-${blockLabel(gWeek)}.zip`, FIT.zip(files), 'application/zip');
   });
   $('#zipall', root).addEventListener('click', () => {
-    const files = WEEK_INFO.flatMap((w) => [...STRENGTH_IDS.map((r) => strengthFitFor(r, w.n, 'bien')), ...CARDIO_IDS.map((id) => fitFor(id, w.n, 'bien'))]);
+    const all = WEEK_INFO.flatMap((w) => [...STRENGTH_IDS.map((r) => strengthFitFor(r, w.n, 'bien')), ...CARDIO_IDS.map((id) => fitFor(id, w.n, 'bien'))]);
+    const files = [...new Map(all.map((f) => [f.name, f])).values()];
     download('entrenos-plan-completo.zip', FIT.zip(files), 'application/zip');
   });
   $('#hrf', root).addEventListener('change', (e) => {

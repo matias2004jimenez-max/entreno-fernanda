@@ -4,16 +4,15 @@
 import { ROUTINES, PAIR_TRANSITION, type RoutineId, type Rx } from '../data/plan.ts';
 import { EX_BY_ID } from '../data/exercises.ts';
 import { setsFor, repsFor, restFor, exFor, topOf } from './training.ts';
-import type { DayStatus, FitStep } from './cardio.ts';
+import { blockLabel, type DayStatus, type FitStep } from './cardio.ts';
 
-const pad = (n: number) => String(n).padStart(2, '0');
 const DAY: Record<RoutineId, string> = { A: 'lun', B: 'mie', C: 'vie' };
 export const STRENGTH_IDS: RoutineId[] = ['A', 'B', 'C'];
 /** Deporte FIT 10 = training, subdeporte 20 = strength_training. */
 export const STRENGTH_SPORT = 10, STRENGTH_SUB = 20;
 
-export const strengthFitName = (r: RoutineId, week: number, status: DayStatus = 'bien') => `S${pad(week)} Pesas ${r}${status === 'cansada' ? ' suave' : ''}`;
-export const strengthFitFile = (r: RoutineId, week: number, status: DayStatus = 'bien') => `S${pad(week)}-${DAY[r]}-pesas-${r}${status === 'cansada' ? '-suave' : ''}.fit`;
+export const strengthFitName = (r: RoutineId, week: number, status: DayStatus = 'bien') => `${blockLabel(week)} Pesas ${r}${status === 'cansada' ? ' suave' : ''}`;
+export const strengthFitFile = (r: RoutineId, week: number, status: DayStatus = 'bien') => `${blockLabel(week)}-${DAY[r]}-pesas-${r}${status === 'cansada' ? '-suave' : ''}.fit`;
 
 /** Paso de una serie: reps si es un número exacto por lado único; tiempo si va en segundos; si no, "pulsar vuelta". */
 function setStep(rx: Rx, week: number): FitStep {

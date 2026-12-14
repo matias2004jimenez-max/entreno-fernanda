@@ -115,6 +115,7 @@ export function renderDay(root: HTMLElement, date: string, isToday: boolean) {
           <p class="muted">RIR de la semana: <b>${esc(pos.info.rir)}</b>${st !== 'bien' ? ` → hoy <b>${esc(rirFor(pos.week, st))}</b>` : ''}${pos.info.deload ? ' · <b>Descarga</b>' : ''}${pos.info.extraSetBasics ? ' · +1 serie en básicos ★' : ''}</p>
           ${pos.info.note ? `<p class="note">${esc(pos.info.note)}</p>` : ''}
         </header>
+        <div class="grid2 bquick"><a class="btn" href="#/pizarra/${date}/dia">📋 Pizarra del día</a><a class="btn ghost" href="#/pizarra/${date}/semana">🗓 Pizarra semanal</a></div>
         ${note ? `<div class="card special">📌 ${esc(note)}</div>` : ''}
         ${holidayToggle(date)}
         <div class="sessions">${ss.map((s, i) => (s.orWith && i > 0 && ss[i - 1].orWith ? '<p class="or">o bien</p>' : '') + sessionCard(date, s)).join('')}</div>

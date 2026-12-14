@@ -186,3 +186,28 @@ table { width: 100%; border-collapse: collapse; }
 .video { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 6px 12px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-weight: 600; text-decoration: none; font-size: .92rem; }
 .video::before { content: '▶'; font-size: .8em; }
 .wk-s { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+
+/* ---- Pizarra ---- */
+.bquick { margin: 0 0 12px; } .bquick .btn { margin: 0; }
+.btabs { grid-template-columns: 1fr 1fr; margin: 0 0 12px; }
+.btabs a { display: grid; place-items: center; font: 600 1rem Barlow; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); text-decoration: none; }
+.btabs a.on { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+.board { font-size: 1.02rem; }
+.board h3 { font-size: 1.3rem; margin: 0 0 4px; }
+.board hr { border: 0; border-top: 2px dashed var(--line); margin: 14px 0; }
+.bstep { margin: 12px 0 2px; font-family: 'Barlow Condensed', Barlow, sans-serif; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: .04em; font-size: .92rem; }
+.bdrills { margin: 2px 0 0; padding-left: 1.1em; color: var(--ink); font-size: .95rem; } .bdrills li { margin: 2px 0; }
+.blist { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 8px; }
+.blist li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; padding: 8px 10px; background: var(--bg); border-radius: 12px; }
+.blist li small { display: block; color: var(--muted); font-size: .82rem; }
+.bn { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 99px; background: var(--soft); color: var(--primary); font-weight: 700; }
+.bx { color: var(--accent); font-weight: 700; }
+.blist li > div { min-width: 0; overflow-wrap: anywhere; } .board, .bsess { min-width: 0; overflow-wrap: anywhere; }
+.bday.today { border: 2px solid var(--primary); }
+.bday .bsess h3 { font-size: 1.1rem; } .bday .blist li { padding: 6px 8px; }
+.btotal { background: var(--soft); border: 0; }
+.tgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tgrid div { background: var(--card); border-radius: 12px; padding: 10px; text-align: center; }
+.tgrid b { display: block; font-family: 'Barlow Condensed'; font-size: 1.8rem; line-height: 1; color: var(--primary); }
+.tgrid small { color: var(--muted); }
+@media print { .nav, .btabs, .bquick, nav { display: none !important; } .card { box-shadow: none; break-inside: avoid; } }

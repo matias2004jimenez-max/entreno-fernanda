@@ -22,20 +22,22 @@ Se mantiene lo acordado antes: pesas 3 veces y trote 2 veces por semana fijos, r
 ## Progresión semanal
 | Sem | Fase | RIR | Ajuste | Nota |
 |---|---|---|---|---|
-| 1 | 1 | 2 | — | Entrada al bloque (ya adaptada) |
+| 1 | 1 | 2 | — | Bloque 1, semana 1 de 3 (ya adaptada) |
 | 2 | 1 | 2 | — | Navidad: si el gimnasio cierra el vie 25, Pesas C pasa al sábado y el trote de calidad al domingo |
-| 3 | 1 | 2 | +1 serie en básicos | Año nuevo: mismo ajuste el vie 1 ene |
+| 3 | 1 | 2 | — | Año nuevo: mismo ajuste el vie 1 ene |
 | 4 | 1 | 4 | Descarga (60 % de las series) | Control 1 el dom 10 ene |
-| 5 | 2 | 2 | — | |
-| 6 | 2 | 2 | — | |
-| 7 | 2 | 1 | +1 serie en básicos | |
+| 5 | 2 | 2 | — |  |
+| 6 | 2 | 2 | — |  |
+| 7 | 2 | 2 | — |  |
 | 8 | 2 | 4 | Descarga | Control 2 el dom 7 feb |
-| 9 | 3 | 2 | — | |
-| 10 | 3 | 1–2 | — | |
-| 11 | 3 | 1 | +1 serie en básicos | Semana más exigente |
+| 9 | 3 | 1–2 | — |  |
+| 10 | 3 | 1–2 | — |  |
+| 11 | 3 | 1–2 | — | Semana más exigente |
 | 12 | 3 | 3 | Descarga | Test 5K el sáb 6 mar; reevaluación lun 8 mar |
 
-- "Básicos" = ejercicios marcados ★.
+**Bloques (revisión 14 dic 2026):** las 3 semanas de cada bloque son iguales (mismos ejercicios, series, reps y trotes); lo único que sube es la carga, con la doble progresión. Después viene 1 semana de descarga y cambia el bloque. Así en el reloj basta tener los 7 entrenos del bloque actual.
+
+- "Básicos" = ejercicios marcados ★ (en las semanas de descarga mantienen la carga).
 - Descarga: series × 0,6 redondeado hacia arriba (mínimo 1), mismas cargas. En descarga no se hace remate.
 - **Doble progresión**: cuando todas las series llegan al tope del rango con el RIR de la semana, la sesión siguiente sube carga: +2,5 kg en barra y máquinas de pierna, +1 a 2 kg en mancuernas y tren superior.
 - **Superseries (A1/A2)**: haz una serie de A1, descansa ~30 s, una serie de A2 y recién ahí el descanso indicado. Se repite hasta completar las series.
@@ -129,17 +131,17 @@ Rectas: 4 × (20 s progresivos sin objetivo de pulso + 40 s caminando) al final 
 | Sem | Martes · fácil Z2 | Sábado · calidad |
 |---|---|---|
 | 1 | 30′ + rectas | 6 × (4′ trote Z2 + 1′ caminata) |
-| 2 | 32′ + rectas | 5 × (5′ Z2 + 1′ caminata) |
-| 3 | 34′ + rectas | 4 × (7′ Z2 + 90″ caminata) |
+| 2 | 30′ + rectas | 6 × (4′ trote Z2 + 1′ caminata) |
+| 3 | 30′ + rectas | 6 × (4′ trote Z2 + 1′ caminata) |
 | 4 | 30′ | Descarga: 3 × (8′ Z2 + 2′ caminata) |
-| 5 | 35′ + rectas | 3 × (10′ Z2 + 2′ caminata) |
-| 6 | 36′ + rectas | Progresivo: 20′ Z2 + 10′ Z3 |
-| 7 | 38′ + rectas | 10′ Z2 + 5 × (3′ Z3 + 2′ suave) |
-| 8 | 32′ | Control: 30′ continuos Z2 |
+| 5 | 35′ + rectas | Progresivo: 20′ Z2 + 10′ Z3 |
+| 6 | 35′ + rectas | Progresivo: 20′ Z2 + 10′ Z3 |
+| 7 | 35′ + rectas | Progresivo: 20′ Z2 + 10′ Z3 |
+| 8 | 30′ | Control: 30′ continuos Z2 |
 | 9 | 40′ + rectas | 10′ Z2 + 4 × (5′ Z3 + 2′ suave) |
-| 10 | 40′ + rectas | 10′ Z2 + 6 × (2′ Z4 + 2′ suave) |
-| 11 | 42′ + rectas | 10′ Z2 + tempo 2 × (10′ Z3 + 3′ suave) |
-| 12 | 32′ | **Test 5K continuo** (paso por distancia, sin objetivo de pulso) |
+| 10 | 40′ + rectas | 10′ Z2 + 4 × (5′ Z3 + 2′ suave) |
+| 11 | 40′ + rectas | 10′ Z2 + 4 × (5′ Z3 + 2′ suave) |
+| 12 | 30′ | **Test 5K continuo** (paso por distancia, sin objetivo de pulso) |
 
 ## Remo (opcional, con Matías)
 Calentamiento 8′ Z1 y vuelta a la calma 5′ Z1.
