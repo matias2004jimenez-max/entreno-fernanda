@@ -59,7 +59,7 @@ export const fmtDur = (sec: number) => {
 };
 
 // ---------- Pasos para el codificador FIT (src/fit.js) ----------
-export interface FitStep { name?: string; sec?: number; m?: number; hr?: [number, number]; int?: string; note?: string; repeatFrom?: number; count?: number }
+export interface FitStep { name?: string; sec?: number; m?: number; reps?: number; hr?: [number, number]; int?: string; note?: string; repeatFrom?: number; count?: number }
 
 export function fitSteps(plan: CardioPlan, hr: HR): FitStep[] {
   const out: FitStep[] = [];

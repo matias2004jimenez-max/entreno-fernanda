@@ -1,13 +1,14 @@
 // Plan, Ejercicios, Garmin y Progreso.
-import { PHASES, WEEK_INFO, PROGRESSION_RULES, ROUTINES, WARMUPS, PREVENTIVE, MOBILITY, CORE_ACTIVATION, ZONES, DAY_STATUS_RULES, type Zone } from '../data/plan.ts';
+import { PHASES, WEEK_INFO, PROGRESSION_RULES, ROUTINES, WARMUPS, PREVENTIVE, MOBILITY, CORE_ACTIVATION, ZONES, ZONE_FEEL, DAY_STATUS_RULES, type Zone } from '../data/plan.ts';
 import { EXERCISES, EX_BY_ID, CATEGORIES, type Category } from '../data/exercises.ts';
 import { sessionsFor, weekDates, weekStart, fmtShort, dowShort, today, planPos, type Session } from '../lib/schedule.ts';
 import { get, save, exportJSON, importJSON, type StrengthLog, type CardioLog } from '../lib/store.ts';
 import { zoneBpm, tanaka, CARDIO_IDS, cardioPlan, type CardioId } from '../lib/cardio.ts';
 import { fmtKg } from '../lib/training.ts';
-import { esc, $, $$, num, exThumb, imgUrl, download, toast } from '../ui.ts';
+import { esc, $, $$, num, exThumb, imgUrl, videoLink, download, toast } from '../ui.ts';
 import { isDone } from './day.ts';
-import { fitFor, blocksHtml, paceStr } from './session.ts';
+import { fitFor, strengthFitFor, blocksHtml, paceStr } from './session.ts';
+import { STRENGTH_IDS } from '../lib/strengthfit.ts';
 
 import { FIT } from '../lib/fitcodec.ts';
 import { syncCardHtml, mountSyncCard } from './sync.ts';
@@ -71,7 +72,8 @@ export function renderExercise(root: HTMLElement, id: string) {
   root.innerHTML = `<a class="back" href="#/ejercicios">← Ejercicios</a>
     <article class="card exdetail">${imgUrl(e.img) ? `<img src="${imgUrl(e.img)}" alt="${esc(e.name)}" class="big">` : ''}
       <p class="eyebrow">${e.cat}</p><h1>${esc(e.name)}</h1>
-      <p><b>Músculos:</b> ${esc(e.muscles)}</p><p class="cue"><b>Clave técnica:</b> ${esc(e.cue)}</p><p><b>Alternativa:</b> ${esc(e.alt)}</p>
+      <p><b>Músculos:</b> ${esc(e.muscles)}</p><p class="cue"><b>Clave técnica:</b> ${esc(e.cue)}</p>
+      <p>${videoLink(e.name)}</p><p class="tiny muted">Abre videos de técnica en YouTube; elige uno de un canal de entrenadores o fisioterapeutas.</p><p><b>Alternativa:</b> ${esc(e.alt)}</p>
       ${where.length ? `<p class="small muted">Aparece en: ${esc([...new Set(where)].join(' · '))}</p>` : ''}
       ${hist.length ? `<h2>Tu historial</h2>${spark(hist.map((h) => h.kg))}<ul class="small">${hist.slice(-6).reverse().map((h) => `<li>${fmtShort(h.date)}: ${fmtKg(h.kg)} kg × ${h.reps}</li>`).join('')}</ul>` : ''}
       ${e.img ? '<p class="tiny muted">Imagen: free-exercise-db (dominio público).</p>' : ''}
@@ -106,7 +108,7 @@ export function renderGarmin(root: HTMLElement) {
   const d = get();
   gWeek ||= planPos(today())?.week ?? 1;
   const zones = ([1, 2, 3, 4, 5] as Zone[]).map((z) => ({ z, pct: ZONES[z], bpm: zoneBpm(z, d.hr) }));
-  root.innerHTML = `<header class="dayhead"><h1>Garmin</h1><p class="muted">Pulso, zonas y entrenos de cardio para el reloj.</p></header>
+  root.innerHTML = `<header class="dayhead"><h1>Garmin</h1><p class="muted">Pulso, zonas y entrenos de pesas y cardio para el reloj.</p></header>
     <section class="card" id="hrf"><h2>Frecuencia cardíaca</h2>
       <div class="grid3">
         <label>FC máx<input type="number" inputmode="numeric" name="max" value="${d.hr.max}"></label>
@@ -115,16 +117,16 @@ export function renderGarmin(root: HTMLElement) {
       </div>
       <button type="button" class="btn ghost small" id="tanaka">Estimar FC máx con la edad (208 − 0,7 × edad)</button>
       <table class="zones"><thead><tr><th>Zona</th><th>% FC reserva</th><th>bpm</th></tr></thead><tbody>
-        ${zones.map((x) => `<tr><td><span class="z z${x.z}">Z${x.z}</span></td><td>${x.pct[0] * 100}–${x.pct[1] * 100} %</td><td><b>${x.bpm[0]}–${x.bpm[1]}</b></td></tr>`).join('')}
+        ${zones.map((x) => `<tr><td><span class="z z${x.z}">Z${x.z}</span></td><td>${x.pct[0] * 100}–${x.pct[1] * 100} %</td><td><b>${x.bpm[0]}–${x.bpm[1]}</b></td></tr><tr class="zfeel"><td colspan="3" class="tiny muted">${esc(ZONE_FEEL[x.z])}</td></tr>`).join('')}
       </tbody></table>
       <p class="small muted">Zonas por FC de reserva (Karvonen). Configura el reloj igual: Garmin Connect → Configuración del usuario → Zonas de FC → basado en % FC de reserva.</p>
     </section>
-    <section class="card"><h2>Entrenos de cardio</h2>
+    <section class="card"><h2>Entrenos para el reloj</h2>
       <label>Semana<select id="wk">${WEEK_INFO.map((w) => `<option value="${w.n}" ${w.n === gWeek ? 'selected' : ''}>Semana ${w.n} · ${fmtShort(weekStart(w.n))}</option>`).join('')}</select></label>
       <div id="wlist"></div>
       <button class="btn" id="zipw">⬇ Bajar semana (.zip)</button>
-      <button class="btn ghost" id="zipall">⬇ Bajar plan completo (48 entrenos)</button>
-      <p class="small muted">Los .FIT llevan el pulso objetivo de cada bloque con tus zonas actuales. Si cambias la FC, vuelve a bajarlos.</p>
+      <button class="btn ghost" id="zipall">⬇ Bajar plan completo (84 entrenos)</button>
+      <p class="small muted">Los .FIT de cardio llevan el pulso objetivo de cada bloque con tus zonas actuales (si cambias la FC, vuelve a bajarlos). Los de pesas traen cada serie con sus repeticiones y el descanso; los pasos sin número exacto (por lado o en metros) se pasan con el botón de vuelta.</p>
     </section>
     <section class="card"><h2>Cómo cargarlos al reloj</h2>
       <ol class="small">
@@ -140,7 +142,8 @@ export function renderGarmin(root: HTMLElement) {
 
   const days: Record<CardioId, string> = { 'trote-facil': 'Martes', 'remo-tecnico': 'Jueves (opcional)', 'trote-calidad': 'Sábado', 'remo-intervalos': 'Sábado (opcional)' };
   const drawWeek = () => {
-    $('#wlist', root).innerHTML = CARDIO_IDS.map((id) => {
+    const sdays = { A: 'Lunes', B: 'Miércoles', C: 'Viernes' } as const;
+    $('#wlist', root).innerHTML = STRENGTH_IDS.map((r) => `<div class="wk wk-s"><span><b>${sdays[r]}</b> · ${esc(ROUTINES[r].name)}</span><button type="button" class="btn ghost tiny" data-sfit="${r}">.FIT</button></div>`).join('') + CARDIO_IDS.map((id) => {
       const p = cardioPlan(id, gWeek);
       return `<details class="wk"><summary><span><b>${days[id]}</b> · ${esc(p.title)}</span><button type="button" class="btn ghost tiny" data-fit="${id}">.FIT</button></summary>${blocksHtml(id, gWeek, 'bien')}</details>`;
     }).join('');
@@ -148,17 +151,19 @@ export function renderGarmin(root: HTMLElement) {
   drawWeek();
   $('#wk', root).addEventListener('change', (e) => { gWeek = Number((e.target as HTMLSelectElement).value); drawWeek(); });
   $('#wlist', root).addEventListener('click', (e) => {
+    const sb = (e.target as HTMLElement).closest('[data-sfit]') as HTMLElement | null;
+    if (sb) { const f = strengthFitFor(sb.dataset.sfit as 'A', gWeek, 'bien'); download(f.name, f.data); toast(`Descargado ${f.name}`); return; }
     const b = (e.target as HTMLElement).closest('[data-fit]') as HTMLElement | null;
     if (!b) return;
     e.preventDefault();
     const f = fitFor(b.dataset.fit as CardioId, gWeek, 'bien'); download(f.name, f.data); toast(`Descargado ${f.name}`);
   });
   $('#zipw', root).addEventListener('click', () => {
-    const files = CARDIO_IDS.map((id) => fitFor(id, gWeek, 'bien'));
+    const files = [...STRENGTH_IDS.map((r) => strengthFitFor(r, gWeek, 'bien')), ...CARDIO_IDS.map((id) => fitFor(id, gWeek, 'bien'))];
     download(`entrenos-semana-${String(gWeek).padStart(2, '0')}.zip`, FIT.zip(files), 'application/zip');
   });
   $('#zipall', root).addEventListener('click', () => {
-    const files = WEEK_INFO.flatMap((w) => CARDIO_IDS.map((id) => fitFor(id, w.n, 'bien')));
+    const files = WEEK_INFO.flatMap((w) => [...STRENGTH_IDS.map((r) => strengthFitFor(r, w.n, 'bien')), ...CARDIO_IDS.map((id) => fitFor(id, w.n, 'bien'))]);
     download('entrenos-plan-completo.zip', FIT.zip(files), 'application/zip');
   });
   $('#hrf', root).addEventListener('change', (e) => {

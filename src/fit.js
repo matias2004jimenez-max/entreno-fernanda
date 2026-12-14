@@ -7,24 +7,24 @@ const FIT=(()=>{
   // field: [num,size,base]
   const DEFS={
     0:[[0,1,0x00],[1,2,0x84],[2,2,0x84],[3,4,0x8C],[4,4,0x86]],
-    26:[[4,1,0x00],[5,4,0x8C],[6,2,0x84],[8,24,0x07]],
+    26:[[4,1,0x00],[5,4,0x8C],[6,2,0x84],[8,24,0x07],[11,1,0x00]],
     27:[[254,2,0x84],[0,24,0x07],[1,1,0x00],[2,4,0x86],[3,1,0x00],[4,4,0x86],[5,4,0x86],[6,4,0x86],[7,1,0x00],[8,32,0x07]]
   };
   const LOCAL={0:0,26:1,27:2};let SER=(Date.now()/1000)>>>0;
-  function build(name,sport,steps){
+  function build(name,sport,steps,subSport){
     const out=[];const p=b=>out.push(...b);
     const u8=v=>[v&255],u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
     const def=g=>{const f=DEFS[g];p([0x40|LOCAL[g],0,0,...u16(g),f.length]);f.forEach(x=>p(x))};
     const val=(g,vals)=>{p([LOCAL[g]]);DEFS[g].forEach((f,i)=>{const v=vals[i];if(f[2]===0x07)p(str(v,f[1]));else if(f[1]===1)p(u8(v));else if(f[1]===2)p(u16(v));else p(u32(v))})};
     const now=Math.floor(Date.now()/1000)-631065600;
     SER=(SER+1)>>>0;def(0);val(0,[5,255,0,SER,now]);
-    def(26);val(26,[sport,32,steps.length,name]);
+    def(26);val(26,[sport,32,steps.length,name,subSport||0]);
     def(27);
     const NA=0xFFFFFFFF;
     steps.forEach((s,i)=>{
       if(s.repeatFrom!=null){val(27,[i,'',6,s.repeatFrom,0xFF,s.count,NA,NA,0xFF,'']);return}
       let dt=5,dv=NA;
-      if(s.sec){dt=0;dv=s.sec*1000}else if(s.m){dt=1;dv=s.m*100}
+      if(s.sec){dt=0;dv=s.sec*1000}else if(s.m){dt=1;dv=s.m*100}else if(s.reps){dt=29;dv=s.reps}
       let tt=2,tv=0,lo=NA,hi=NA;
       if(s.hr){tt=1;tv=0;lo=s.hr[0]+100;hi=s.hr[1]+100}
       const it={active:0,rest:1,warmup:2,cooldown:3,recovery:4}[s.int||'active'];

@@ -3,6 +3,7 @@
 // Uso: node tests/verify-fit.mts
 import { createRequire } from 'node:module';
 import { Decoder, Stream } from '@garmin/fitsdk';
+import { strengthFitSteps, strengthFitName, strengthFitFile, STRENGTH_IDS, STRENGTH_SPORT, STRENGTH_SUB } from '../src/lib/strengthfit.ts';
 import { cardioPlan, fitSteps, fitSport, fitWorkoutName, fitFileName, CARDIO_IDS, zoneBpm } from '../src/lib/cardio.ts';
 
 const require = createRequire(import.meta.url);
@@ -46,6 +47,33 @@ for (const status of ['bien', 'cansada'] as const) {
     }
   }
 }
+// Pesas: deporte fuerza, series por repeticiones y descansos
+let sfiles = 0;
+for (const status of ['bien', 'regular', 'cansada'] as const) {
+  for (let week = 1; week <= 12; week++) {
+    for (const r of STRENGTH_IDS) {
+      const steps = strengthFitSteps(r, week, status);
+      const name = strengthFitFile(r, week, status);
+      const bytes: Uint8Array = FIT.build(strengthFitName(r, week, status), STRENGTH_SPORT, steps, STRENGTH_SUB);
+      const dec = new Decoder(Stream.fromByteArray(Array.from(bytes)));
+      if (!dec.isFIT() || !dec.checkIntegrity()) { fail(`${name}: integridad`); continue; }
+      const { messages, errors } = dec.read();
+      sfiles++;
+      if (errors.length) { fail(`${name}: ${errors.map(String).join('; ')}`); continue; }
+      const w = messages.workoutMesgs?.[0];
+      const st = messages.workoutStepMesgs ?? [];
+      if (!w || w.sport !== 'training' || w.subSport !== 'strengthTraining') fail(`${name}: deporte ${w?.sport}/${w?.subSport}`);
+      if (st.length !== steps.length) fail(`${name}: pasos ${st.length} ≠ ${steps.length}`);
+      steps.forEach((s, i) => {
+        const m = st[i];
+        if (s.reps && (m?.durationType !== 'reps' || m.durationReps !== s.reps)) fail(`${name} paso ${i}: reps ${m?.durationType} ${m?.durationReps}`);
+        if (s.repeatFrom != null && m?.repeatSteps !== s.count) fail(`${name} paso ${i}: repetición`);
+      });
+    }
+  }
+}
+files += sfiles;
+
 // Zip con todo el plan
 const all = CARDIO_IDS.flatMap((id) => Array.from({ length: 12 }, (_, i) => cardioPlan(id, i + 1)));
 const zip: Uint8Array = FIT.zip(all.map((p) => ({ name: fitFileName(p), data: FIT.build(fitWorkoutName(p), fitSport(p), fitSteps(p, hr)) })));

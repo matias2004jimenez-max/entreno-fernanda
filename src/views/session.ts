@@ -1,13 +1,14 @@
 // Sesión activa: pesas, cardio, movilidad o descanso.
 // Orden de cada día con entrenamiento: activación de core → calentamiento → sesión.
-import { WARMUPS, PREVENTIVE, MOBILITY, ROUTINES, CORE_ACTIVATION, PAIR_TRANSITION, isRepeat, drillText, type Drill, type RoutineId, type Rx, type Phase } from '../data/plan.ts';
+import { ZONE_FEEL, WARMUPS, PREVENTIVE, MOBILITY, ROUTINES, CORE_ACTIVATION, PAIR_TRANSITION, isRepeat, drillText, type Drill, type RoutineId, type Rx, type Phase } from '../data/plan.ts';
 import { EX_BY_ID } from '../data/exercises.ts';
 import { planPos, sessionInfo, fmtLong, type SessionType } from '../lib/schedule.ts';
 import { get, save, getLog, logKey, type StrengthLog, type CardioLog, type SimpleLog, type ExLog } from '../lib/store.ts';
 import { dayStatus, setsFor, repsFor, restFor, exFor, loadFor, rirFor, topOf, unitLabel, suggest, fmtKg, STATUS_LABEL, STATUS_EFFECT } from '../lib/training.ts';
 import { cardioPlan, zoneBpm, totalSec, fmtDur, fitSteps, fitSport, fitWorkoutName, fitFileName, type CardioId } from '../lib/cardio.ts';
-import { esc, $, $$, num, exThumb, startRest, stopRest, keepAwake, toast, download } from '../ui.ts';
+import { esc, $, $$, num, exThumb, videoLink, startRest, stopRest, keepAwake, toast, download } from '../ui.ts';
 import { FIT } from '../lib/fitcodec.ts';
+import { strengthFitSteps, strengthFitName, strengthFitFile, STRENGTH_SPORT, STRENGTH_SUB } from '../lib/strengthfit.ts';
 
 function checklist(title: string, items: Drill[], checked: number[], group: string, phase: Phase, open = true, info = '') {
   let lastPhase: string | undefined;
@@ -87,7 +88,7 @@ function strength(root: HTMLElement, date: string, rid: RoutineId, week: number)
       return `<section class="card ex ${rx.pair ? 'paired' : ''}" data-key="${rx.key}">
         <div class="exhead">${exThumb(exId)}
           <div><h2>${pairTag}${rx.basic ? '<span class="star" title="Básico">★</span> ' : ''}${esc(e.name)}</h2>
-          <p class="rx"><b>${it.sets.length} × ${esc(reps)}${u !== 'reps' ? ' ' + u : ''}</b>${rx.perSide ? ' c/l' : ''} · ${restTxt}</p></div></div>
+          <p class="rx"><b>${it.sets.length} × ${esc(reps)}${u !== 'reps' ? ' ' + u : ''}</b>${rx.perSide ? ' c/l' : ''} · ${restTxt}</p>${videoLink(e.name, 'Video')}</div></div>
         <p class="cue">${esc(e.cue)}</p>
         ${rx.note ? `<p class="muted small">${esc(rx.note)}</p>` : ''}
         ${rx.power ? '<p class="muted small">Potencia: rápido y con técnica perfecta, nunca al fallo.</p>' : ''}
@@ -103,7 +104,10 @@ function strength(root: HTMLElement, date: string, rid: RoutineId, week: number)
       </section>`;
     }).join('')}
     ${showFinisher ? checklist(r.finisher!.name, r.finisher!.items, log.finisher, 'finisher', pos.phase, true, r.finisher!.info) : ''}
+    <section class="card"><h2>Garmin</h2><p class="small muted">Entreno de fuerza para el reloj con series, repeticiones y descansos de hoy.</p>
+      <button class="btn ghost" id="sfit">⬇ Bajar a Garmin (.FIT)</button><p class="small"><a href="#/garmin">¿Cómo cargarlo al reloj?</a></p></section>
     <button class="btn big" id="finish">${log.done ? '✓ Sesión terminada' : 'Terminar sesión'}</button>`;
+  $('#sfit', root).addEventListener('click', () => { const f = strengthFitFor(rid, week, st); download(f.name, f.data); toast(`Descargado ${f.name}`); });
 
   bindChecklist(root, (g, i, on) => {
     if (g === 'warmup') log.warmup = toggle(log.warmup, i, on);
@@ -197,6 +201,10 @@ function bindChecklist(root: HTMLElement, on: (group: string, i: number, checked
 }
 
 // ---------- Cardio ----------
+export function strengthFitFor(r: RoutineId, week: number, status: Parameters<typeof cardioPlan>[2]) {
+  return { name: strengthFitFile(r, week, status), data: FIT.build(strengthFitName(r, week, status), STRENGTH_SPORT, strengthFitSteps(r, week, status), STRENGTH_SUB) };
+}
+
 export function fitFor(id: CardioId, week: number, status: Parameters<typeof cardioPlan>[2]) {
   const p = cardioPlan(id, week, status);
   return { plan: p, name: fitFileName(p), data: FIT.build(fitWorkoutName(p), fitSport(p), fitSteps(p, get().hr)) };
@@ -211,6 +219,14 @@ export function blocksHtml(id: CardioId, week: number, status: Parameters<typeof
   return `<ol class="blocks">${p.blocks.map((b) => isRepeat(b)
     ? `<li class="rep"><b>${b.repeat} ×</b><ol>${b.steps.map(step).join('')}</ol></li>` : step(b)).join('')}</ol>
     <p class="muted small">Duración total aprox.: <b>${fmtDur(totalSec(p.blocks))}</b>${p.noHr ? ' + el 5K' : ''}</p>`;
+}
+
+/** Zonas que aparecen en la sesión, con sus pulsos y cómo se sienten. */
+function zoneLegend(blocks: ReturnType<typeof cardioPlan>['blocks']) {
+  const hr = get().hr;
+  const zs = [...new Set(blocks.flatMap((b) => (isRepeat(b) ? b.steps : [b])).map((s) => s.zone).filter(Boolean))].sort() as (1 | 2 | 3 | 4 | 5)[];
+  if (!zs.length) return '';
+  return `<details class="small" open><summary><b>Zonas de hoy</b></summary><ul class="zlegend">${zs.map((z) => `<li><span class="z z${z}">Z${z} · ${zoneBpm(z, hr).join('–')} bpm</span><span class="muted">${esc(ZONE_FEEL[z])}</span></li>`).join('')}</ul></details>`;
 }
 
 function cardio(root: HTMLElement, date: string, id: CardioId, week: number) {
@@ -232,6 +248,7 @@ function cardio(root: HTMLElement, date: string, id: CardioId, week: number) {
     <section class="card"><h2>Bloques</h2>${p.adjusted ? '<p class="note st-cansada">Ajustado por "Cansada": 70 % del tiempo, máximo Z2 y sin rectas.</p>' : ''}
       ${week === 12 && id === 'trote-calidad' && st === 'cansada' ? '<p class="note st-cansada">Con estado "Cansada" conviene mover el test 5K a otro día.</p>' : ''}
       ${blocksHtml(id, week, st)}
+      ${zoneLegend(p.blocks)}
       <button class="btn ghost" id="fit">⬇ Bajar a Garmin (.FIT)</button>
       <p class="small"><a href="#/garmin">¿Cómo cargarlo al reloj?</a></p></section>
     ${isRun ? checklist(PREVENTIVE.name, PREVENTIVE.items, log.extra, 'extra', pos.phase, true, PREVENTIVE.info) : ''}

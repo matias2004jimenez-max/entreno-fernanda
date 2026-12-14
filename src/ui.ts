@@ -86,3 +86,7 @@ export async function keepAwake(on: boolean) {
     if (!on && lock) { await lock.release(); lock = null; }
   } catch { lock = null; }
 }
+
+/** Búsqueda de videos de técnica en YouTube para un ejercicio (abre la app de YouTube en el teléfono). */
+export const videoUrl = (name: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} técnica correcta ejercicio`)}`;
+export const videoLink = (name: string, label = 'Ver video de técnica') => `<a class="video" href="${videoUrl(name)}" target="_blank" rel="noopener">${label}</a>`;

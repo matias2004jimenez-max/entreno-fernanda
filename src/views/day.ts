@@ -96,7 +96,7 @@ export function renderDay(root: HTMLElement, date: string, isToday: boolean) {
       if (date < PLAN_START) {
         const n = diffDays(PLAN_START, date);
         body = `<section class="card hero"><p class="eyebrow">Bloque 2 · 12 semanas</p>
-          <h1>Empieza el lunes 14 dic</h1><p>${n === 1 ? 'Falta 1 día' : `Faltan ${n} días`}. La primera sesión es Pesas A · Inferior.</p>
+          <h1>Empieza el lunes 14 dic</h1><p>${n === 1 ? 'Falta 1 día' : `Faltan ${n} días`}. La primera sesión es Pesas A · Pecho y hombro + pierna.</p>
           <a class="btn" href="#/s/${PLAN_START}/pesas-A">Ver la primera sesión</a></section>`;
       } else {
         body = `<section class="card hero"><p class="eyebrow">Plan terminado</p><h1>${date === REEVALUATION ? 'Hoy toca reevaluación' : 'Bloque completado'}</h1>

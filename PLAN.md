@@ -45,11 +45,11 @@ Se mantiene lo acordado antes: pesas 3 veces y trote 2 veces por semana fijos, r
 ## Semana tipo
 | Día | Sesión |
 |---|---|
-| Lun | Pesas A · Inferior (60–65 min) |
+| Lun | Pesas A · Pecho y hombro + pierna (60–65 min) |
 | Mar | Trote fácil Z2 + rectas + circuito preventivo |
-| Mié | Pesas B · Superior + core (55–60 min) |
+| Mié | Pesas B · Espalda + pierna (60–65 min) |
 | Jue | Remo técnico Z2 (opcional) o movilidad 20′ |
-| Vie | Pesas C · Full body + potencia (55–60 min) |
+| Vie | Pesas C · Full body + potencia (50–55 min) |
 | Sáb | Trote de calidad + remo de intervalos opcional |
 | Dom | Descanso: caminata suave 30–45′ |
 
@@ -67,33 +67,34 @@ Pirámide 5-3-1 = 5 repeticiones, pausa breve, 3, pausa, 1; cada repetición es 
 ## Rutinas de pesas
 Formato: series × reps por fase (F1 / F2 / F3) · descanso en segundos por fase. "c/l" = por lado. A1/A2, B1/B2… = superseries (descanso después de la segunda).
 
-### Pesas A · Inferior (glúteo y pierna) — calentamiento `inf`
+### Pesas A · Pecho y hombro + pierna (cuádriceps) — calentamiento `inf`
+Revisión 14 dic 2026: pecho y espalda en días separados, con pierna en los dos. Pierna pesada primero, con la parte de arriba en superseries.
 | Ejercicio | Series F1/F2/F3 | Reps F1/F2/F3 | Descanso |
 |---|---|---|---|
-| Salto largo (potencia) | 3/3/4 | 3 / 3 / 3 | 60 |
+| Lanzamiento de balón medicinal al pecho (potencia) | 3/3/4 | 5 / 5 / 4 | 45 |
 | ★ Sentadilla con barra | 3/4/4 | 8–10 / 6–8 / 4–6 | 120/150/180 |
-| ★ Hip thrust con barra | 3/4/4 | 8–10 / 8–10 / 6–8 | 90/120/150 |
-| A1 Peso muerto rumano | 3/3/3 | 8–10 / 8–10 / 6–8 | — |
-| A2 Elevación de talones a 1 pierna (c/l) | 3/3/3 | 10–12 / 10–12 / 8–10 | 90/90/120 |
+| A1 ★ Press de banca | 3/4/4 | 8–10 / 6–8 / 4–6 | — |
+| A2 Elevación de talones a 1 pierna (c/l) | 3/3/3 | 10–12 / 10–12 / 8–10 | 120/120/150 |
 | B1 Sentadilla búlgara (c/l) | 2/3/3 | 8–10 / 8–10 / 6–8 | — |
-| B2 Abducción en máquina | 2/3/3 | 15–20 / 12–15 / 12–15 | 75 |
-| C1 Curl femoral | 3/3/3 | 10–12 / 8–10 / 8–10 | — |
+| B2 Press militar con mancuernas | 3/3/3 | 8–10 / 8–10 / 6–8 | 90 |
+| C1 Elevación lateral | 2/3/3 | 12–15 / 12–15 / 10–12 | — |
 | C2 Plancha Copenhague (c/l) | 2/2/3 | 15–20 s / 20–25 s / 20–25 s | 60 |
 
-### Pesas B · Superior + core — calentamiento `sup`
+**Remate A (opcional, 5′, no en descarga)**: 5′ AMRAP de 6 flexiones inclinadas + 10 escaladores c/l + 20 s plancha.
+
+### Pesas B · Espalda + pierna (glúteo e isquiotibiales) — calentamiento `sup`
 | Ejercicio | Series | Reps | Descanso |
 |---|---|---|---|
-| Lanzamiento de balón medicinal al pecho (potencia) | 3/3/4 | 5 / 5 / 4 | 45 |
-| A1 ★ Press de banca | 3/4/4 | 8–10 / 6–8 / 4–6 | — |
-| A2 ★ Jalón al pecho (o dominada asistida) | 3/4/4 | 8–10 / 6–8 / 5–6 | 120/120/150 |
-| B1 Press militar con mancuernas | 3/3/3 | 8–10 / 8–10 / 6–8 | — |
-| B2 Remo a 1 brazo (c/l) | 3/4/3 | 10–12 / 8–10 / 8–10 | 90 |
-| C1 Elevación lateral | 2/3/3 | 12–15 / 12–15 / 10–12 | — |
-| C2 Face pull | 2/3/3 | 15 / 15 / 12–15 | 45 |
+| Salto largo (potencia) | 3/3/4 | 3 / 3 / 3 | 60 |
+| ★ Hip thrust con barra | 3/4/4 | 8–10 / 8–10 / 6–8 | 90/120/150 |
+| A1 ★ Jalón al pecho (o dominada asistida) | 3/4/4 | 8–10 / 6–8 / 5–6 | — |
+| A2 Peso muerto rumano | 3/3/3 | 8–10 / 8–10 / 6–8 | 120/120/150 |
+| B1 Remo a 1 brazo (c/l) | 3/4/3 | 10–12 / 8–10 / 8–10 | — |
+| B2 Curl femoral | 3/3/3 | 10–12 / 8–10 / 8–10 | 90 |
+| C1 Face pull | 2/3/3 | 15 / 15 / 12–15 | — |
+| C2 Abducción en máquina | 2/3/3 | 15–20 / 12–15 / 12–15 | 60 |
 | D1 Press Pallof (c/l) | 2/3/3 | 10 / 10 / 12 | — |
 | D2 Leñador en polea (c/l) | 2/3/3 | 10 / 10 / 10 | 45 |
-
-**Remate B (opcional, 5′, no en descarga)**: 5′ AMRAP de 6 flexiones inclinadas + 10 escaladores c/l + 20 s plancha.
 
 ### Pesas C · Full body + potencia — calentamiento `full`
 | Ejercicio | Series | Reps | Descanso |
@@ -101,18 +102,18 @@ Formato: series × reps por fase (F1 / F2 / F3) · descanso en segundos por fase
 | Salto al cajón | 3/3/4 | 5 / 5 / 4 | 60/75/90 |
 | ★ Peso muerto con barra | 3/4/4 | 6–8 / 5–6 / 3–5 | 120/150/180 |
 | Swing con kettlebell | 3/3/3 | 12 / 15 / 12 | 60 |
-| A1 Prensa | 3/3/3 | 10–12 / 8–10 / 6–8 | — |
+| A1 Prensa | 2/3/3 | 10–12 / 8–10 / 6–8 | — |
 | A2 Flexiones (inclinadas, bajar altura cada 2 semanas) | 3/3/3 | 8–12 / 8–12 / 8–12 | 90 |
-| B1 Step-up con mancuernas (c/l) | 2/3/3 | 8–10 / 8–10 / 8 | — |
-| B2 Remo inclinado con mancuernas | 3/3/3 | 10–12 / 10 / 8–10 | 75 |
-| C1 Hiperextensiones | 2/3/3 | 12 / 12 / 10–12 | — |
-| C2 Paseo del granjero | 2/3/3 | 30 m / 30 m / 40 m | 60 |
+| B1 Remo inclinado con mancuernas | 3/3/3 | 10–12 / 10 / 8–10 | — |
+| B2 Paseo del granjero | 2/3/3 | 30 m / 30 m / 40 m | 75 |
+
+Como pierna ya va el lunes y el miércoles, el viernes sale el step-up y las hiperextensiones, y la prensa baja a 2 series en fase 1.
 
 **Remate C (opcional, 6′, no en descarga)**: EMOM 6′: minutos impares 10 swings, minutos pares 20 s de skipping + 6 sentadillas con salto.
 
 ## Calentamientos dinámicos (formato RAMP, 6–8′, después de la activación de core)
-- **inf**: Elevar: 4′ bici o remo suave · Activar y movilizar: caminata lateral con banda 10 c/l · "el mejor del mundo" 4 c/l · sentadilla cosaca 5 c/l · puente de glúteo 10 con pausa · Potenciar: 2 × 3 sentadillas con salto · aproximación de sentadilla (barra sola × 8, 50 % × 5, 70 % × 3)
-- **sup**: Elevar: 3′ remo o jumping jacks · Activar y movilizar: libro abierto 6 c/l · separación con banda × 15 · flexiones escapulares × 10 · face pull con banda × 12 · Potenciar: 2 × 5 lanzamientos livianos al pecho · aproximación de press (barra × 10, 50 % × 5, 70 % × 3)
+- **inf** (pierna + empuje): Elevar: 4′ bici o remo suave · Activar y movilizar: caminata lateral con banda 10 c/l · "el mejor del mundo" 4 c/l · sentadilla cosaca 5 c/l · flexiones escapulares × 10 · separación con banda × 15 · Potenciar: 2 × 3 sentadillas con salto · aproximación de sentadilla (barra sola × 8, 50 % × 5, 70 % × 3) · aproximación de press antes de A1 (barra × 10, 60 % × 5)
+- **sup** (pierna + tirón): Elevar: 4′ remo suave · Activar y movilizar: libro abierto 6 c/l · bisagra con palo × 10 · puente de glúteo 10 con pausa · face pull con banda × 12 · Potenciar: pogo 2 × 10 · aproximación de hip thrust (barra × 10, 50 % × 6, 75 % × 3)
 - **full**: Elevar: jumping jacks 30 s · skipping 2 × 15 m · Activar y movilizar: inchworm × 5 · "el mejor del mundo" 4 c/l · bisagra con palo × 10 · Potenciar: saltitos de tobillo (pogo) 2 × 10 · swing liviano × 10 · aproximación de peso muerto (40 % × 5, 60 % × 3, 75 % × 2)
 - **run**: Elevar: 5′ caminata rápida o trote muy suave · Activar y movilizar: balanceo de pierna 10 c/l · zancada caminando con rotación 6 c/l · Potenciar: skipping 2 × 15 m · talones al glúteo 2 × 15 m · pogo 2 × 10 · 2 progresivos de 15 s
 - **row**: Elevar: 3′ remo muy suave · Activar y movilizar: libro abierto 6 c/l · gato-vaca × 8 · flexor de cadera 30 s c/l · palada con banda 12 c/l · Potenciar: 3 × 5 paladas fuertes en el remoergómetro
@@ -122,23 +123,23 @@ Formato: series × reps por fase (F1 / F2 / F3) · descanso en segundos por fase
 **Movilidad 20′** (jueves sin remo, 2 rondas): "el mejor del mundo" 5 c/l · gato-vaca 8 · libro abierto 8 c/l · flexor de cadera 30 s c/l · sentadilla cosaca 5 c/l · plancha lateral 25 s c/l · puente de glúteo 15 · escaladores 20.
 
 ## Trote (meta: 5K continuo en la semana 12)
-Todos llevan calentamiento 8′ en Z1 y vuelta a la calma 5′ en Z1. Como ya está adaptada, la progresión del sábado parte un paso más adelante que la versión anterior.
+Todos llevan calentamiento 8′ en Z1 y vuelta a la calma 5′ en Z1. Mínimo 30′ de trote (revisión 14 dic 2026): el martes parte en 30′ y el sábado suma al menos 30′ de trote (con 10′ Z2 previos en los intervalos de fase 2 y 3).
 Rectas: 4 × (20 s progresivos sin objetivo de pulso + 40 s caminando) al final del trote fácil, salvo en semanas de descarga.
 
 | Sem | Martes · fácil Z2 | Sábado · calidad |
 |---|---|---|
-| 1 | 22′ + rectas | 5 × (3′ trote Z2 + 1′ caminata) |
-| 2 | 25′ + rectas | 4 × (4′ + 1′) |
-| 3 | 28′ + rectas | 3 × (6′ + 90″ caminata) |
-| 4 | 22′ | Descarga: 3 × (5′ + 1′) |
-| 5 | 30′ + rectas | 2 × (10′ Z2 + 2′ caminata) |
-| 6 | 32′ + rectas | Progresivo: 15′ Z2 + 10′ Z3 |
-| 7 | 34′ + rectas | 5 × (3′ Z3 + 2′ suave Z1) |
-| 8 | 25′ | Control: 25′ continuos Z2 |
-| 9 | 35′ + rectas | 4 × (5′ Z3 + 2′ suave) |
-| 10 | 36′ + rectas | 6 × (2′ Z4 + 2′ suave) |
-| 11 | 38′ + rectas | Tempo 2 × (10′ Z3 + 3′ suave) |
-| 12 | 25′ | **Test 5K continuo** (paso por distancia, sin objetivo de pulso) |
+| 1 | 30′ + rectas | 6 × (4′ trote Z2 + 1′ caminata) |
+| 2 | 32′ + rectas | 5 × (5′ Z2 + 1′ caminata) |
+| 3 | 34′ + rectas | 4 × (7′ Z2 + 90″ caminata) |
+| 4 | 30′ | Descarga: 3 × (8′ Z2 + 2′ caminata) |
+| 5 | 35′ + rectas | 3 × (10′ Z2 + 2′ caminata) |
+| 6 | 36′ + rectas | Progresivo: 20′ Z2 + 10′ Z3 |
+| 7 | 38′ + rectas | 10′ Z2 + 5 × (3′ Z3 + 2′ suave) |
+| 8 | 32′ | Control: 30′ continuos Z2 |
+| 9 | 40′ + rectas | 10′ Z2 + 4 × (5′ Z3 + 2′ suave) |
+| 10 | 40′ + rectas | 10′ Z2 + 6 × (2′ Z4 + 2′ suave) |
+| 11 | 42′ + rectas | 10′ Z2 + tempo 2 × (10′ Z3 + 3′ suave) |
+| 12 | 32′ | **Test 5K continuo** (paso por distancia, sin objetivo de pulso) |
 
 ## Remo (opcional, con Matías)
 Calentamiento 8′ Z1 y vuelta a la calma 5′ Z1.
