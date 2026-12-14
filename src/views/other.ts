@@ -1,5 +1,5 @@
 // Plan, Ejercicios, Garmin y Progreso.
-import { PHASES, WEEK_INFO, PROGRESSION_RULES, ROUTINES, WARMUPS, PREVENTIVE, MOBILITY, CORE_ACTIVATION, ZONES, ZONE_FEEL, DAY_STATUS_RULES, type Zone } from '../data/plan.ts';
+import { PHASES, WEEK_INFO, PROGRESSION_RULES, ROUTINES, WARMUPS, STRETCHES, MOBILITY, CORE_ACTIVATION, ZONES, ZONE_FEEL, DAY_STATUS_RULES, type Zone } from '../data/plan.ts';
 import { EXERCISES, EX_BY_ID, CATEGORIES, type Category } from '../data/exercises.ts';
 import { sessionsFor, weekDates, weekStart, fmtShort, dowShort, today, planPos, type Session } from '../lib/schedule.ts';
 import { get, save, exportJSON, importJSON, type StrengthLog, type CardioLog } from '../lib/store.ts';
@@ -64,7 +64,7 @@ export function renderExercise(root: HTMLElement, id: string) {
   const where: string[] = [];
   Object.values(ROUTINES).forEach((r) => r.items.forEach((rx) => { if (rx.ex.includes(id)) where.push(r.name); }));
   Object.values(WARMUPS).forEach((w) => { if (w.items.some((i) => i.ex === id)) where.push(w.name); });
-  if (PREVENTIVE.items.some((i) => i.ex === id)) where.push(PREVENTIVE.name);
+  Object.values(STRETCHES).forEach((s) => { if (s.items.some((i) => i.ex === id)) where.push(s.name); });
   if (CORE_ACTIVATION.items.some((i) => i.ex === id)) where.push(CORE_ACTIVATION.name);
   Object.values(ROUTINES).forEach((r) => { if (r.finisher?.items.some((i) => i.ex === id)) where.push(r.finisher.name); });
   if (MOBILITY.items.some((i) => i.ex === id)) where.push(MOBILITY.name);

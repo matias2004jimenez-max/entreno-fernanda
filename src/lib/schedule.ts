@@ -59,7 +59,7 @@ export function sessionInfo(id: SessionType, week: number): Session {
       return { id, title: r.name, sub: `${r.focus} · ${r.minutes}`, optional: false, mandatory: true, kind: 'pesas', routine: r.id };
     }
     case 'trote-facil':
-      return { id, title: 'Trote fácil Z2', sub: `${RUN_EASY_MIN[week - 1]}′ en Z2${WEEK_INFO[week - 1].deload ? '' : ' + rectas'} + circuito preventivo`, optional: false, mandatory: true, kind: 'cardio' };
+      return { id, title: 'Trote fácil Z2', sub: `${RUN_EASY_MIN[week - 1]}′ en Z2${WEEK_INFO[week - 1].deload ? '' : ' + rectas'} + elongación`, optional: false, mandatory: true, kind: 'cardio' };
     case 'trote-calidad':
       return { id, title: week === 12 ? 'Test 5K' : 'Trote de calidad', sub: RUN_QUALITY[week - 1].summary, optional: false, mandatory: true, kind: 'cardio' };
     case 'remo-tecnico':

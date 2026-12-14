@@ -1,6 +1,6 @@
 // Biblioteca de ejercicios. Imágenes: free-exercise-db (dominio público), en assets/img.
-export type Category = 'Fuerza' | 'Core' | 'Dinámico' | 'Preventivo' | 'Potencia';
-export const CATEGORIES: Category[] = ['Fuerza', 'Core', 'Dinámico', 'Preventivo', 'Potencia'];
+export type Category = 'Fuerza' | 'Core' | 'Dinámico' | 'Preventivo' | 'Potencia' | 'Elongación';
+export const CATEGORIES: Category[] = ['Fuerza', 'Core', 'Dinámico', 'Preventivo', 'Potencia', 'Elongación'];
 
 export interface Exercise {
   id: string;
@@ -83,6 +83,21 @@ export const EXERCISES: Exercise[] = [
   // Preventivo
   { id: 'tibiales-pared', name: 'Tibiales en pared', cat: 'Preventivo', img: 'Tibialis_Wall_Raise', muscles: 'Tibial anterior', cue: 'Espalda en la pared con pies adelante, sube las puntas del pie sin despegar talones.', alt: 'Caminar en talones' },
   { id: 'puente-1-pierna', name: 'Puente a 1 pierna', cat: 'Preventivo', img: 'Single_Leg_Glute_Bridge', muscles: 'Glúteo, isquios', cue: 'Una pierna estirada, sube la cadera sin que se incline hacia un lado.', alt: 'Puente con dos piernas y pausa' },
+  // Elongación (al final de cada sesión, según los músculos del día)
+  { id: 'est-cuadriceps', name: 'Elongación de cuádriceps', cat: 'Elongación', img: 'On_Your_Side_Quad_Stretch', muscles: 'Cuádriceps, flexor de cadera', cue: 'De lado (o de pie apoyada en la pared), toma el empeine y lleva el talón al glúteo; rodillas juntas y cadera adelante, sin arquear la espalda.', alt: 'De pie tomando el tobillo, apoyada en la pared' },
+  { id: 'est-gluteo', name: 'Elongación de glúteo (figura 4)', cat: 'Elongación', img: 'Ankle_On_The_Knee', muscles: 'Glúteo mayor, piriforme', cue: 'De espalda, tobillo sobre la rodilla contraria; abraza el muslo de abajo y acércalo al pecho hasta sentir el glúteo.', alt: 'Sentada en una banca con el tobillo sobre la rodilla, inclinándote adelante' },
+  { id: 'est-isquios', name: 'Elongación de isquiotibiales', cat: 'Elongación', img: 'Hamstring_Stretch', muscles: 'Isquiotibiales', cue: 'De espalda con una banda en el pie, sube la pierna estirada hasta sentir la parte de atrás del muslo; la otra pierna queda en el suelo.', alt: 'De pie, talón sobre un escalón y bisagra de cadera con espalda recta' },
+  { id: 'est-aductores', name: 'Elongación de aductores (mariposa)', cat: 'Elongación', img: 'Groin_and_Back_Stretch', muscles: 'Aductores', cue: 'Sentada con las plantas juntas, espalda larga; inclínate adelante desde la cadera y deja caer las rodillas sin empujarlas.', alt: 'Sentadilla cosaca sostenida 20 s por lado' },
+  { id: 'est-gemelo', name: 'Elongación de gemelo', cat: 'Elongación', img: 'Calf_Stretch_Hands_Against_Wall', muscles: 'Gemelos', cue: 'Manos en la pared, pierna de atrás estirada y talón pegado al suelo; lleva la cadera hacia la pared.', alt: 'En un escalón dejando caer el talón' },
+  { id: 'est-soleo', name: 'Elongación de sóleo y Aquiles', cat: 'Elongación', img: 'Standing_Soleus_And_Achilles_Stretch', muscles: 'Sóleo, tendón de Aquiles', cue: 'Igual que el gemelo pero con la rodilla de atrás flexionada y el talón en el suelo; baja la cadera hasta sentirlo abajo en la pantorrilla.', alt: 'Sentada con banda en la planta, rodilla flexionada' },
+  { id: 'est-pecho', name: 'Elongación de pecho y hombro', cat: 'Elongación', img: 'Chest_And_Front_Of_Shoulder_Stretch', muscles: 'Pectoral, deltoides anterior', cue: 'Antebrazo apoyado en el marco de una puerta (o palo atrás con brazos abiertos), gira el pecho hacia el lado contrario sin adelantar el hombro.', alt: 'Manos entrelazadas atrás, abre el pecho' },
+  { id: 'est-hombro', name: 'Elongación de hombro cruzado', cat: 'Elongación', img: 'Shoulder_Stretch', muscles: 'Deltoides posterior, espalda alta', cue: 'Brazo estirado cruzando el pecho; con la otra mano acércalo por encima del codo, hombro abajo.', alt: 'Abrazo a ti misma, llevando las escápulas afuera' },
+  { id: 'est-triceps', name: 'Elongación de tríceps', cat: 'Elongación', img: 'Triceps_Stretch', muscles: 'Tríceps', cue: 'Mano detrás de la cabeza, con la otra tira suave del codo hacia atrás; costillas abajo.', alt: 'Con una toalla detrás de la espalda' },
+  { id: 'est-dorsal', name: 'Elongación de dorsal (postura del niño)', cat: 'Elongación', img: 'Childs_Pose', muscles: 'Dorsal, espalda baja', cue: 'De rodillas, glúteos a los talones y brazos lejos al frente; lleva las manos hacia un lado para estirar el dorsal del otro.', alt: 'De pie tomada de un poste, cadera hacia atrás' },
+  { id: 'est-biceps', name: 'Elongación de bíceps', cat: 'Elongación', img: 'Standing_Biceps_Stretch', muscles: 'Bíceps, pecho', cue: 'Manos entrelazadas atrás con brazos estirados; sube un poco los brazos y abre el pecho.', alt: 'Palma en la pared con brazo estirado, gira el cuerpo hacia afuera' },
+  { id: 'est-antebrazo', name: 'Elongación de antebrazos', cat: 'Elongación', img: 'Kneeling_Forearm_Stretch', muscles: 'Flexores de muñeca, antebrazo', cue: 'En cuatro apoyos con los dedos hacia las rodillas, lleva la cadera atrás despacio hasta sentir el antebrazo.', alt: 'De pie, brazo estirado y tira de los dedos hacia atrás' },
+  { id: 'est-espalda-baja', name: 'Rodillas al pecho', cat: 'Elongación', img: 'Hug_Knees_To_Chest', muscles: 'Espalda baja, glúteos', cue: 'De espalda, abraza las dos rodillas y acércalas al pecho; respira lento soltando la zona lumbar.', alt: 'Postura del niño' },
+  { id: 'est-gluteo-medio', name: 'Elongación de glúteo medio y banda iliotibial', cat: 'Elongación', img: 'IT_Band_and_Glute_Stretch', muscles: 'Glúteo medio, banda iliotibial', cue: 'Sentada, cruza una pierna sobre la otra y abraza la rodilla hacia el hombro contrario, espalda alta.', alt: 'De espalda, cruza la pierna hacia el lado contrario con banda' },
 ];
 
 export const EX_BY_ID: Record<string, Exercise> = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));

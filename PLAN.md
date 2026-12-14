@@ -10,7 +10,7 @@ Se mantiene lo acordado antes: pesas 3 veces y trote 2 veces por semana fijos, r
 - **Calentamientos en formato RAMP**: elevar la temperatura, activar y movilizar, y potenciar con saltos o lanzamientos y series de aproximación al primer básico.
 - **Sesiones más dinámicas**: cada sesión de pesas parte con un ejercicio de potencia, los accesorios van en **superseries de músculos opuestos** (A1/A2) y hay un **remate opcional** corto al final de B y C. Se suma el swing con kettlebell.
 - **Por estar adaptada**: sentadilla y press de banca con barra desde la fase 1, básicos a 8–10 reps en fase 1 (antes 10–12) y la progresión de trote adelantada un paso.
-- **Trote**: rectas progresivas al final del trote fácil y saltitos de tobillo en el circuito preventivo.
+- **Trote**: rectas progresivas al final del trote fácil y saltitos de tobillo (pogo) en el calentamiento.
 
 ## Fases
 | Fase | Semanas | Fechas | Foco |
@@ -48,7 +48,7 @@ Se mantiene lo acordado antes: pesas 3 veces y trote 2 veces por semana fijos, r
 | Día | Sesión |
 |---|---|
 | Lun | Pesas A · Pecho y hombro + pierna (60–65 min) |
-| Mar | Trote fácil Z2 + rectas + circuito preventivo |
+| Mar | Trote fácil Z2 + rectas + elongación |
 | Mié | Pesas B · Espalda + pierna (60–65 min) |
 | Jue | Remo técnico Z2 (opcional) o movilidad 20′ |
 | Vie | Pesas C · Full body + potencia (50–55 min) |
@@ -120,7 +120,12 @@ Como pierna ya va el lunes y el miércoles, el viernes sale el step-up y las hip
 - **run**: Elevar: 5′ caminata rápida o trote muy suave · Activar y movilizar: balanceo de pierna 10 c/l · zancada caminando con rotación 6 c/l · Potenciar: skipping 2 × 15 m · talones al glúteo 2 × 15 m · pogo 2 × 10 · 2 progresivos de 15 s
 - **row**: Elevar: 3′ remo muy suave · Activar y movilizar: libro abierto 6 c/l · gato-vaca × 8 · flexor de cadera 30 s c/l · palada con banda 12 c/l · Potenciar: 3 × 5 paladas fuertes en el remoergómetro
 
-**Circuito preventivo** (después de cada trote, 2 rondas, ~10′): elevación de talones a 1 pierna × 12 c/l · tibiales en pared × 15 · saltitos de tobillo (pogo) × 15 · puente a 1 pierna 10 c/l · plancha lateral 20 s c/l · caminata lateral con banda 10 c/l. Previene periostitis y dolor de rodilla; la fuerza y la rigidez del tobillo ayudan a la economía de carrera.
+**Elongación al final de cada sesión** (reemplaza al circuito preventivo; 1 vuelta, 30 s por lado sin rebotar, ~6–8′), según los músculos trabajados:
+- **Pesas A** (pecho, hombro y pierna): cuádriceps · flexor de cadera · glúteo (figura 4) · aductores · gemelo · pecho en marco de puerta · hombro cruzado · tríceps.
+- **Pesas B** (espalda, glúteo e isquios): isquiotibiales · glúteo · glúteo medio · dorsal (postura del niño) · hombro cruzado · bíceps · rodillas al pecho.
+- **Pesas C** (cuerpo completo): isquiotibiales · cuádriceps · glúteo · rodillas al pecho · dorsal · pecho · antebrazos.
+- **Trote**: gemelo · sóleo y Aquiles · cuádriceps · isquiotibiales · flexor de cadera · glúteo · glúteo medio.
+- **Remo**: dorsal · isquiotibiales · glúteo · flexor de cadera · antebrazos · rodillas al pecho.
 
 **Movilidad 20′** (jueves sin remo, 2 rondas): "el mejor del mundo" 5 c/l · gato-vaca 8 · libro abierto 8 c/l · flexor de cadera 30 s c/l · sentadilla cosaca 5 c/l · plancha lateral 25 s c/l · puente de glúteo 15 · escaladores 20.
 

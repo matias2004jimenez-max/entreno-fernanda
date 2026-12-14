@@ -1,5 +1,5 @@
 // Pizarra: el entrenamiento del día o de la semana en texto simple, para ir leyéndolo, con los totales al final.
-import { CORE_ACTIVATION, WARMUPS, PREVENTIVE, MOBILITY, ROUTINES, isRepeat, drillText, type CBlock, type Phase, type RoutineId } from '../data/plan.ts';
+import { CORE_ACTIVATION, WARMUPS, STRETCHES, MOBILITY, ROUTINES, isRepeat, drillText, type CBlock, type Phase, type RoutineId } from '../data/plan.ts';
 import { EX_BY_ID } from '../data/exercises.ts';
 import { planPos, sessionsFor, weekDates, fmtLong, dowShort, fmtShort, addDays, today, type Session } from '../lib/schedule.ts';
 import { get } from '../lib/store.ts';
@@ -61,13 +61,16 @@ function sessionBoard(date: string, s: Session, full: boolean, t: Total) {
     ? `<p class="bstep">1 · Activación de core (6′)</p>${drills(CORE_ACTIVATION.items, pos.phase)}<p class="bstep">2 · ${esc(WARMUPS[w].name)} (6–8′)</p>${drills(WARMUPS[w].items, pos.phase)}<p class="bstep">3 · Entrenamiento</p>` : '';
   if (s.kind === 'pesas') {
     const r = ROUTINES[s.routine!];
-    const fin = full && r.finisher && st === 'bien' && !pos.info.deload ? `<p class="bstep">4 · ${esc(r.finisher.name)}</p>${drills(r.finisher.items, pos.phase)}` : '';
-    return `<div class="bsess">${head}<p class="muted small">RIR ${esc(rirFor(pos.week, st))}: termina cada serie con ${esc(rirFor(pos.week, st))} reps en reserva.</p>${pre(r.warmup)}${strengthLines(r.id, pos.week, st, t)}${fin}</div>`;
+    const hasFin = full && r.finisher && st === 'bien' && !pos.info.deload;
+    const fin = hasFin ? `<p class="bstep">4 · ${esc(r.finisher!.name)}</p>${drills(r.finisher!.items, pos.phase)}` : '';
+    const est = full ? `<p class="bstep">${hasFin ? 5 : 4} · ${esc(STRETCHES[r.id].name)} (30 s c/u)</p>${drills(STRETCHES[r.id].items, pos.phase)}` : '';
+    return `<div class="bsess">${head}<p class="muted small">RIR ${esc(rirFor(pos.week, st))}: termina cada serie con ${esc(rirFor(pos.week, st))} reps en reserva.</p>${pre(r.warmup)}${strengthLines(r.id, pos.week, st, t)}${fin}${est}</div>`;
   }
   if (s.kind === 'cardio') {
     const p = cardioPlan(s.id as CardioId, pos.week, st);
     const run = s.id.startsWith('trote');
-    const prev = full && run ? `<p class="bstep">4 · ${esc(PREVENTIVE.name)} (2 rondas)</p>${drills(PREVENTIVE.items, pos.phase)}` : '';
+    const est = STRETCHES[run ? 'run' : 'row'];
+    const prev = full ? `<p class="bstep">4 · ${esc(est.name)} (30 s c/u)</p>${drills(est.items, pos.phase)}` : '';
     return `<div class="bsess">${head}${pre(run ? 'run' : 'row')}${cardioLines(p.blocks, p.noHr, t, run)}${prev}</div>`;
   }
   if (s.kind === 'movilidad') return `<div class="bsess">${head}${drills(MOBILITY.items, pos.phase)}</div>`;

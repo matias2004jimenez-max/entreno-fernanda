@@ -1,6 +1,6 @@
 // Sesión activa: pesas, cardio, movilidad o descanso.
 // Orden de cada día con entrenamiento: activación de core → calentamiento → sesión.
-import { ZONE_FEEL, WARMUPS, PREVENTIVE, MOBILITY, ROUTINES, CORE_ACTIVATION, PAIR_TRANSITION, isRepeat, drillText, type Drill, type RoutineId, type Rx, type Phase } from '../data/plan.ts';
+import { ZONE_FEEL, WARMUPS, STRETCHES, MOBILITY, ROUTINES, CORE_ACTIVATION, PAIR_TRANSITION, isRepeat, drillText, type Drill, type RoutineId, type Rx, type Phase } from '../data/plan.ts';
 import { EX_BY_ID } from '../data/exercises.ts';
 import { planPos, sessionInfo, fmtLong, type SessionType } from '../lib/schedule.ts';
 import { get, save, getLog, logKey, type StrengthLog, type CardioLog, type SimpleLog, type ExLog } from '../lib/store.ts';
@@ -54,7 +54,8 @@ function strength(root: HTMLElement, date: string, rid: RoutineId, week: number)
   const pos = planPos(date)!;
   const key = logKey(date, `pesas-${rid}`);
   const log: StrengthLog = (d.logs[key] as StrengthLog | undefined) ?? { type: 'pesas', routine: rid, week, warmup: [], items: {}, done: false, updated: Date.now() };
-  log.core ??= []; log.finisher ??= [];
+  log.core ??= []; log.finisher ??= []; log.stretch ??= [];
+  const est = STRETCHES[rid];
   // Ajusta las filas por serie al número de series de hoy (sin borrar lo ya anotado).
   r.items.forEach((rx) => {
     const n = setsFor(rx, week, st);
@@ -104,6 +105,7 @@ function strength(root: HTMLElement, date: string, rid: RoutineId, week: number)
       </section>`;
     }).join('')}
     ${showFinisher ? checklist(r.finisher!.name, r.finisher!.items, log.finisher, 'finisher', pos.phase, true, r.finisher!.info) : ''}
+    ${checklist(est.name, est.items, log.stretch, 'stretch', pos.phase, true, est.info)}
     <section class="card"><h2>Garmin</h2><p class="small muted">Entreno de fuerza para el reloj con series, repeticiones y descansos de hoy.</p>
       <button class="btn ghost" id="sfit">⬇ Bajar a Garmin (.FIT)</button><p class="small"><a href="#/garmin">¿Cómo cargarlo al reloj?</a></p></section>
     <button class="btn big" id="finish">${log.done ? '✓ Sesión terminada' : 'Terminar sesión'}</button>`;
@@ -113,8 +115,9 @@ function strength(root: HTMLElement, date: string, rid: RoutineId, week: number)
     if (g === 'warmup') log.warmup = toggle(log.warmup, i, on);
     else if (g === 'core') log.core = toggle(log.core ?? [], i, on);
     else if (g === 'finisher') log.finisher = toggle(log.finisher ?? [], i, on);
+    else if (g === 'stretch') log.stretch = toggle(log.stretch ?? [], i, on);
     persist();
-  }, { warmup: WARMUPS[r.warmup].items.length, core: CORE_ACTIVATION.items.length, finisher: r.finisher?.items.length ?? 0 });
+  }, { warmup: WARMUPS[r.warmup].items.length, core: CORE_ACTIVATION.items.length, finisher: r.finisher?.items.length ?? 0, stretch: est.items.length });
 
   const cardOf = (rx: Rx) => $(`.ex[data-key="${rx.key}"]`, root);
   const scrollTo = (el: Element | null) => { if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400); };
@@ -236,8 +239,9 @@ function cardio(root: HTMLElement, date: string, id: CardioId, week: number) {
   const pos = planPos(date)!;
   const key = logKey(date, id);
   const log: CardioLog = (d.logs[key] as CardioLog) ?? { type: 'cardio', id, week, minutes: null, km: null, hrAvg: null, rpe: null, extra: [], done: false, updated: Date.now() };
-  log.warmup ??= []; log.core ??= [];
+  log.warmup ??= []; log.core ??= []; log.stretch ??= [];
   const isRun = id.startsWith('trote');
+  const est = STRETCHES[isRun ? 'run' : 'row'];
   const wu = WARMUPS[isRun ? 'run' : 'row'];
   const p = cardioPlan(id, week, st);
   const persist = () => save((dd) => { log.updated = Date.now(); dd.logs[key] = log; });
@@ -251,7 +255,7 @@ function cardio(root: HTMLElement, date: string, id: CardioId, week: number) {
       ${zoneLegend(p.blocks)}
       <button class="btn ghost" id="fit">⬇ Bajar a Garmin (.FIT)</button>
       <p class="small"><a href="#/garmin">¿Cómo cargarlo al reloj?</a></p></section>
-    ${isRun ? checklist(PREVENTIVE.name, PREVENTIVE.items, log.extra, 'extra', pos.phase, true, PREVENTIVE.info) : ''}
+    ${checklist(est.name, est.items, log.stretch, 'stretch', pos.phase, true, est.info)}
     <section class="card" id="logf"><h2>Registro</h2>
       <div class="grid2">
         <label>Tiempo (min)<input type="number" inputmode="decimal" name="minutes" value="${log.minutes ?? ''}" placeholder="${Math.round(totalSec(p.blocks) / 60)}"></label>
@@ -270,9 +274,9 @@ function cardio(root: HTMLElement, date: string, id: CardioId, week: number) {
   bindChecklist(root, (g, i, on) => {
     if (g === 'warmup') log.warmup = toggle(log.warmup ?? [], i, on);
     else if (g === 'core') log.core = toggle(log.core ?? [], i, on);
-    else log.extra = toggle(log.extra, i, on);
+    else if (g === 'stretch') log.stretch = toggle(log.stretch ?? [], i, on);
     persist();
-  }, { warmup: wu.items.length, core: CORE_ACTIVATION.items.length, extra: PREVENTIVE.items.length });
+  }, { warmup: wu.items.length, core: CORE_ACTIVATION.items.length, stretch: est.items.length });
   $('#logf', root).addEventListener('change', (e) => {
     const t = e.target as HTMLInputElement;
     if (['minutes', 'km', 'hrAvg', 'rpe'].includes(t.name)) (log as any)[t.name] = num(t.value);

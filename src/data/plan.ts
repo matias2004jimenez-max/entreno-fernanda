@@ -196,17 +196,56 @@ export const WARMUPS: Record<WarmupId, { name: string; items: Drill[] }> = {
   ] },
 };
 
-export const PREVENTIVE = {
-  name: 'Circuito preventivo',
-  info: 'Después de cada trote, 2 rondas, ~10′. Previene periostitis y dolor de rodilla; la fuerza del tobillo ayuda a la economía de carrera.',
-  items: [
-    { ex: 'talones-1-pierna', text: 'Elevación de talones a 1 pierna × 12 c/l' },
-    { ex: 'tibiales-pared', text: 'Tibiales en pared × 15' },
-    { ex: 'pogo', text: 'Saltitos de tobillo (pogo) × 15' },
-    { ex: 'puente-1-pierna', text: 'Puente a 1 pierna 10 c/l' },
-    { ex: 'plancha-lateral', text: 'Plancha lateral 20 s c/l' },
-    { ex: 'caminata-lateral', text: 'Caminata lateral con banda 10 c/l' },
-  ] as Drill[],
+/** Elongación al final de cada sesión, con los músculos que se trabajaron ese día (reemplaza al circuito preventivo). */
+export type StretchId = RoutineId | 'run' | 'row';
+export interface Stretch { name: string; info: string; items: Drill[] }
+const S_INFO = '1 vuelta, 30 s por lado sin rebotar, respirando lento. Tensión suave, nunca dolor. ~6–8′.';
+export const STRETCHES: Record<StretchId, Stretch> = {
+  A: { name: 'Elongación · pecho, hombro y pierna', info: S_INFO, items: [
+    { ex: 'est-cuadriceps', text: 'Cuádriceps 30 s c/l' },
+    { ex: 'flexor-cadera', text: 'Flexor de cadera 30 s c/l' },
+    { ex: 'est-gluteo', text: 'Glúteo (figura 4) 30 s c/l' },
+    { ex: 'est-aductores', text: 'Aductores (mariposa) 30 s' },
+    { ex: 'est-gemelo', text: 'Gemelo en pared 30 s c/l' },
+    { ex: 'est-pecho', text: 'Pecho en marco de puerta 30 s c/l' },
+    { ex: 'est-hombro', text: 'Hombro cruzado 30 s c/l' },
+    { ex: 'est-triceps', text: 'Tríceps 30 s c/l' },
+  ] },
+  B: { name: 'Elongación · espalda, glúteo e isquios', info: S_INFO, items: [
+    { ex: 'est-isquios', text: 'Isquiotibiales con banda 30 s c/l' },
+    { ex: 'est-gluteo', text: 'Glúteo (figura 4) 30 s c/l' },
+    { ex: 'est-gluteo-medio', text: 'Glúteo medio 30 s c/l' },
+    { ex: 'est-dorsal', text: 'Dorsal (postura del niño hacia cada lado) 30 s c/l' },
+    { ex: 'est-hombro', text: 'Hombro cruzado 30 s c/l' },
+    { ex: 'est-biceps', text: 'Bíceps 30 s' },
+    { ex: 'est-espalda-baja', text: 'Rodillas al pecho 30 s' },
+  ] },
+  C: { name: 'Elongación · cuerpo completo', info: S_INFO, items: [
+    { ex: 'est-isquios', text: 'Isquiotibiales con banda 30 s c/l' },
+    { ex: 'est-cuadriceps', text: 'Cuádriceps 30 s c/l' },
+    { ex: 'est-gluteo', text: 'Glúteo (figura 4) 30 s c/l' },
+    { ex: 'est-espalda-baja', text: 'Rodillas al pecho 30 s' },
+    { ex: 'est-dorsal', text: 'Dorsal (postura del niño) 30 s' },
+    { ex: 'est-pecho', text: 'Pecho en marco de puerta 30 s c/l' },
+    { ex: 'est-antebrazo', text: 'Antebrazos 30 s' },
+  ] },
+  run: { name: 'Elongación · piernas de trote', info: S_INFO, items: [
+    { ex: 'est-gemelo', text: 'Gemelo en pared 30 s c/l' },
+    { ex: 'est-soleo', text: 'Sóleo y Aquiles 30 s c/l' },
+    { ex: 'est-cuadriceps', text: 'Cuádriceps 30 s c/l' },
+    { ex: 'est-isquios', text: 'Isquiotibiales con banda 30 s c/l' },
+    { ex: 'flexor-cadera', text: 'Flexor de cadera 30 s c/l' },
+    { ex: 'est-gluteo', text: 'Glúteo (figura 4) 30 s c/l' },
+    { ex: 'est-gluteo-medio', text: 'Glúteo medio 30 s c/l' },
+  ] },
+  row: { name: 'Elongación · remo', info: S_INFO, items: [
+    { ex: 'est-dorsal', text: 'Dorsal (postura del niño) 30 s c/l' },
+    { ex: 'est-isquios', text: 'Isquiotibiales con banda 30 s c/l' },
+    { ex: 'est-gluteo', text: 'Glúteo (figura 4) 30 s c/l' },
+    { ex: 'flexor-cadera', text: 'Flexor de cadera 30 s c/l' },
+    { ex: 'est-antebrazo', text: 'Antebrazos 30 s' },
+    { ex: 'est-espalda-baja', text: 'Rodillas al pecho 30 s' },
+  ] },
 };
 
 export const MOBILITY = {
@@ -276,7 +315,7 @@ export const ZONE_FEEL: Record<Zone, string> = {
 export type SessionKind = 'pesas' | 'trote-facil' | 'remo-tecnico' | 'trote-calidad' | 'descanso';
 export const WEEK_TEMPLATE: { dow: string; label: string }[] = [
   { dow: 'Lun', label: 'Pesas A · Pecho y hombro + pierna (60–65 min)' },
-  { dow: 'Mar', label: 'Trote fácil Z2 + rectas + circuito preventivo' },
+  { dow: 'Mar', label: 'Trote fácil Z2 + rectas + elongación' },
   { dow: 'Mié', label: 'Pesas B · Espalda + pierna (60–65 min)' },
   { dow: 'Jue', label: "Remo técnico Z2 (opcional) o movilidad 20′" },
   { dow: 'Vie', label: 'Pesas C · Full body + potencia (50–55 min)' },
