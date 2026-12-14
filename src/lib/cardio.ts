@@ -1,6 +1,6 @@
 import {
   ZONES, WARMUP_STEP, COOLDOWN_STEP, RUN_EASY_MIN, RUN_QUALITY, ROW_TECH_MIN, ROW_INTERVALS, WEEK_INFO, STRIDES,
-  isRepeat, type CBlock, type CStep, type Zone,
+  CORE_ACTIVATION, WARMUPS, drillText, isRepeat, type CBlock, type CStep, type Zone, type WarmupId,
 } from '../data/plan.ts';
 
 export type CardioId = 'trote-facil' | 'trote-calidad' | 'remo-tecnico' | 'remo-intervalos';
@@ -61,8 +61,22 @@ export const fmtDur = (sec: number) => {
 // ---------- Pasos para el codificador FIT (src/fit.js) ----------
 export interface FitStep { name?: string; sec?: number; m?: number; reps?: number; hr?: [number, number]; int?: string; note?: string; repeatFrom?: number; count?: number }
 
+/** Activación de core y calentamiento como pasos abiertos (se pasan con el botón de vuelta), uno por ejercicio. */
+export function prepSteps(w: WarmupId, week: number): FitStep[] {
+  const phase = WEEK_INFO[week - 1].phase;
+  // Textos largos: lo principal en el nombre y el detalle en la nota del paso ("Aproximación de sentadilla" + "barra sola × 8…").
+  const step = (t: string): FitStep => {
+    const k = t.indexOf(': ');
+    return t.length > 40 && k > 0 ? { name: t.slice(0, k), note: t.slice(k + 2), int: 'warmup' } : { name: t, int: 'warmup' };
+  };
+  const core = CORE_ACTIVATION.items.map((d) => { const s = step(drillText(d, phase)); return { ...s, name: `Core: ${s.name}` }; });
+  const wu = WARMUPS[w].items.map((d) => step(drillText(d, phase)));
+  return [...core, ...wu];
+}
+
 export function fitSteps(plan: CardioPlan, hr: HR): FitStep[] {
-  const out: FitStep[] = [];
+  // Trote: core y calentamiento dinámico antes de los bloques (el remo va como genérico y no se toca).
+  const out: FitStep[] = plan.sport === 'run' ? prepSteps('run', plan.week) : [];
   const add = (s: CStep) => out.push({
     name: s.name, sec: s.sec, m: s.m, int: s.int,
     hr: plan.noHr && !s.int ? undefined : s.zone ? zoneBpm(s.zone, hr) : undefined,

@@ -126,7 +126,7 @@ export function renderGarmin(root: HTMLElement) {
       <div id="wlist"></div>
       <button class="btn" id="zipw">⬇ Bajar el bloque de esta semana (.zip)</button>
       <button class="btn ghost" id="zipall">⬇ Bajar todos los bloques (42 entrenos)</button>
-      <p class="small muted">Los entrenos se repiten las 3 semanas de cada bloque: en el reloj basta tener el bloque actual (7 entrenos, B1 = bloque 1, D1 = su descarga) y cambiarlos al empezar el bloque siguiente. Los .FIT de cardio llevan el pulso objetivo de cada bloque con tus zonas actuales (si cambias la FC, vuelve a bajarlos). Los de pesas traen cada serie con sus repeticiones y el descanso; los pasos sin número exacto (por lado o en metros) se pasan con el botón de vuelta.</p>
+      <p class="small muted">Los entrenos se repiten las 3 semanas de cada bloque: en el reloj basta tener el bloque actual (7 entrenos, B1 = bloque 1, D1 = su descarga) y cambiarlos al empezar el bloque siguiente. Los .FIT de cardio llevan el pulso objetivo de cada bloque con tus zonas actuales (si cambias la FC, vuelve a bajarlos). Pesas y trotes parten con la activación de core y el calentamiento, un paso por ejercicio. Las pesas traen cada serie con el nombre del ejercicio, sus repeticiones y el descanso. Los pasos sin número exacto (core, calentamiento, ejercicios por lado o en metros) se pasan con el botón de vuelta.</p>
     </section>
     <section class="card"><h2>Cómo cargarlos al reloj</h2>
       <ol class="small">
