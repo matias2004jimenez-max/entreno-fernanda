@@ -6,11 +6,11 @@ Reemplaza el plan de 16 semanas que empezó el 16 nov. Fernanda ya hizo ese plan
 Se mantiene lo acordado antes: pesas 3 veces y trote 2 veces por semana fijos, remo cuando se pueda, máximo 2 días por semana con remo + pesas el mismo día. La alimentación sigue la pauta del nutricionista (no está en esta app).
 
 ## Qué cambió en esta revisión
-- **Activación de core todos los días de entrenamiento** (5–6′, antes del calentamiento): respiración, McGill Big 3 en pirámide, dead bug y oso.
-- **Calentamientos en formato RAMP**: elevar la temperatura, activar y movilizar, y potenciar con saltos o lanzamientos y series de aproximación al primer básico.
+- **Activación de core todos los días de entrenamiento** (~4′, antes del calentamiento): 4 ejercicios simples, 1 vuelta.
+- **Calentamientos cortos (5–8′)** (simplificados el 18 dic 2026): moverse suave, 2–3 movimientos del día y, en pesas, 2 series livianas del primer ejercicio pesado.
 - **Sesiones más dinámicas**: cada sesión de pesas parte con un ejercicio de potencia, los accesorios van en **superseries de músculos opuestos** (A1/A2) y hay un **remate opcional** corto al final de B y C. Se suma el swing con kettlebell.
 - **Por estar adaptada**: sentadilla y press de banca con barra desde la fase 1, básicos a 8–10 reps en fase 1 (antes 10–12) y la progresión de trote adelantada un paso.
-- **Trote**: rectas progresivas al final del trote fácil y saltitos de tobillo (pogo) en el calentamiento.
+- **Trote**: rectas progresivas al final del trote fácil y skipping en el calentamiento.
 
 ## Fases
 | Fase | Semanas | Fechas | Foco |
@@ -57,14 +57,12 @@ Se mantiene lo acordado antes: pesas 3 veces y trote 2 veces por semana fijos, r
 
 Orden de cada día con entrenamiento: **activación de core → calentamiento → sesión**.
 
-## Activación de core (todos los días de entrenamiento, 5–6′)
-Pirámide 5-3-1 = 5 repeticiones, pausa breve, 3, pausa, 1; cada repetición es una pausa de 10 s (15 s en fase 3).
-1. Respiración 90/90 con pies en la pared: 4 respiraciones largas, botando todo el aire
-2. Curl-up de McGill: pirámide 5-3-1, cambiando la pierna flexionada a la mitad
-3. Plancha lateral: pirámide 5-3-1 c/l
-4. Bird dog: pirámide 5-3-1 c/l
-5. Dead bug: 6 c/l lento, exhalando al estirar
-6. Oso: F1 2 × 15 s sostenido · F2 2 × 8 toques de hombro c/l · F3 2 × 5 m gateo adelante y atrás
+## Activación de core (todos los días de entrenamiento, ~4′)
+1 vuelta seguida, lento y apretando el abdomen, sin aguantar la respiración.
+1. Dead bug 8 c/l
+2. Bird dog 8 c/l
+3. Plancha 30 s (F2 40 s, F3 45 s)
+4. Plancha lateral 20 s c/l (F2 25 s, F3 30 s)
 
 ## Rutinas de pesas
 Formato: series × reps por fase (F1 / F2 / F3) · descanso en segundos por fase. "c/l" = por lado. A1/A2, B1/B2… = superseries (descanso después de la segunda).
@@ -113,12 +111,13 @@ Como pierna ya va el lunes y el miércoles, el viernes sale el step-up y las hip
 
 **Remate C (opcional, 6′, no en descarga)**: EMOM 6′: minutos impares 10 swings, minutos pares 20 s de skipping + 6 sentadillas con salto.
 
-## Calentamientos dinámicos (formato RAMP, 6–8′, después de la activación de core)
-- **inf** (pierna + empuje): Elevar: 4′ bici o remo suave · Activar y movilizar: caminata lateral con banda 10 c/l · "el mejor del mundo" 4 c/l · sentadilla cosaca 5 c/l · flexiones escapulares × 10 · separación con banda × 15 · Potenciar: 2 × 3 sentadillas con salto · aproximación de sentadilla (barra sola × 8, 50 % × 5, 70 % × 3) · aproximación de press antes de A1 (barra × 10, 60 % × 5)
-- **sup** (pierna + tirón): Elevar: 4′ remo suave · Activar y movilizar: libro abierto 6 c/l · bisagra con palo × 10 · puente de glúteo 10 con pausa · face pull con banda × 12 · Potenciar: pogo 2 × 10 · aproximación de hip thrust (barra × 10, 50 % × 6, 75 % × 3)
-- **full**: Elevar: jumping jacks 30 s · skipping 2 × 15 m · Activar y movilizar: inchworm × 5 · "el mejor del mundo" 4 c/l · bisagra con palo × 10 · Potenciar: saltitos de tobillo (pogo) 2 × 10 · swing liviano × 10 · aproximación de peso muerto (40 % × 5, 60 % × 3, 75 % × 2)
-- **run**: Elevar: 5′ caminata rápida o trote muy suave · Activar y movilizar: balanceo de pierna 10 c/l · zancada caminando con rotación 6 c/l · Potenciar: skipping 2 × 15 m · talones al glúteo 2 × 15 m · pogo 2 × 10 · 2 progresivos de 15 s
-- **row**: Elevar: 3′ remo muy suave · Activar y movilizar: libro abierto 6 c/l · gato-vaca × 8 · flexor de cadera 30 s c/l · palada con banda 12 c/l · Potenciar: 3 × 5 paladas fuertes en el remoergómetro
+## Calentamientos (5–8′, después de la activación de core)
+Simplificados el 18 dic 2026. Los estudios respaldan sobre todo las series livianas del ejercicio que se va a hacer (1–2 series de 4–8 reps); el calentamiento general largo no mostró ventajas claras y en trote bastan 5–10′ de movimiento dinámico.
+- **Pesas A**: 5′ bici o remo suave · sentadilla al aire × 10 · "el mejor del mundo" 3 c/l · separación con banda × 15 · sentadilla y press: 2 series livianas (8 reps con poco peso y 4 con más).
+- **Pesas B**: 5′ remo o bici suave · puente de glúteo × 10 · bisagra con palo × 10 · face pull con banda × 12 · hip thrust: 2 series livianas.
+- **Pesas C**: jumping jacks 1′ · inchworm × 5 · bisagra con palo × 10 · peso muerto: 2 series livianas.
+- **Trote**: 5′ caminata rápida o trote muy suave · balanceo de pierna 10 c/l · zancada caminando 6 c/l · skipping 2 × 20 m.
+- **Remo**: 3′ remo muy suave · gato-vaca × 8 · flexor de cadera 30 s c/l · 3 × 5 paladas fuertes.
 
 **Elongación al final de cada sesión** (reemplaza al circuito preventivo; 1 vuelta, 30 s por lado sin rebotar, ~6–8′), según los músculos trabajados:
 - **Pesas A** (pecho, hombro y pierna): cuádriceps · flexor de cadera · glúteo (figura 4) · aductores · gemelo · pecho en marco de puerta · hombro cruzado · tríceps.
@@ -169,7 +168,7 @@ Valores por defecto mientras no se midan: FC máx 195, FC reposo 65 (editables).
 - 10 ene y 7 feb: controles. 6 mar: test 5K. 8 mar: reevaluación y decisión del bloque siguiente.
 
 ## Fuentes de la revisión
-- Calentamiento RAMP (Jeffreys): efecto agudo positivo en saltos y sprint, evidencia todavía en muestras chicas — [Frontiers in Physiology 2025](https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2025.1612611/full).
+- Calentamiento específico antes de pesas (series livianas del ejercicio): [Ribeiro et al. 2020, J Hum Kinet](https://pmc.ncbi.nlm.nih.gov/articles/PMC7558980/) · revisión sobre calentamiento y fuerza: [PMC12115624](https://pmc.ncbi.nlm.nih.gov/articles/PMC12115624/).
 - Superseries: ahorran tiempo sin perder volumen, fuerza ni hipertrofia; las de músculos opuestos mantienen mejor el volumen — [Sports Medicine 2025, revisión y metaanálisis](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12011898/).
 - McGill Big 3 (curl-up, plancha lateral, bird dog) en pirámide como preparación del tronco — [Harvard Health](https://www.health.harvard.edu/pain/three-moves-for-better-spine-health).
 - Entrenamiento concurrente en mujeres: fuerza y resistencia mejoran juntas sin interferencia relevante — [Sports Medicine 2023](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10933151/), [revisión en mujeres](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10978686/).

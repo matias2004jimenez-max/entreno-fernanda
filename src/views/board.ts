@@ -58,7 +58,7 @@ function sessionBoard(date: string, s: Session, full: boolean, t: Total) {
   const st = full ? dayStatus(get(), date) : 'bien';
   const head = `<h3>${esc(s.title)}${s.optional ? ' <small>(opcional)</small>' : ''}</h3>`;
   const pre = (w: keyof typeof WARMUPS) => full
-    ? `<p class="bstep">1 · Activación de core (6′)</p>${drills(CORE_ACTIVATION.items, pos.phase)}<p class="bstep">2 · ${esc(WARMUPS[w].name)} (6–8′)</p>${drills(WARMUPS[w].items, pos.phase)}<p class="bstep">3 · Entrenamiento</p>` : '';
+    ? `<p class="bstep">1 · Activación de core (4′)</p>${drills(CORE_ACTIVATION.items, pos.phase)}<p class="bstep">2 · ${esc(WARMUPS[w].name)} (5–8′)</p>${drills(WARMUPS[w].items, pos.phase)}<p class="bstep">3 · Entrenamiento</p>` : '';
   if (s.kind === 'pesas') {
     const r = ROUTINES[s.routine!];
     const hasFin = full && r.finisher && st === 'bien' && !pos.info.deload;

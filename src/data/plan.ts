@@ -53,14 +53,12 @@ export const drillText = (d: Drill, phase: Phase) => (typeof d.text === 'string'
 /** Activación de core: todos los días de entrenamiento, antes del calentamiento. */
 export const CORE_ACTIVATION = {
   name: 'Activación de core',
-  info: "5–6′ antes del calentamiento. Pirámide 5-3-1: 5 repeticiones, pausa breve, 3, pausa, 1; cada repetición es una pausa de 10 s (15 s en fase 3).",
+  info: '1 vuelta seguida, ~4′. Lento y apretando el abdomen, sin aguantar la respiración.',
   items: [
-    { ex: 'respiracion-9090', text: 'Respiración 90/90 con pies en la pared: 4 respiraciones largas' },
-    { ex: 'curl-up-mcgill', text: ['Curl-up de McGill 5-3-1 (10 s)', 'Curl-up de McGill 5-3-1 (10 s)', 'Curl-up de McGill 5-3-1 (15 s)'] },
-    { ex: 'plancha-lateral', text: ['Plancha lateral 5-3-1 c/l (10 s)', 'Plancha lateral 5-3-1 c/l (10 s)', 'Plancha lateral 5-3-1 c/l (15 s)'] },
-    { ex: 'bird-dog', text: ['Bird dog 5-3-1 c/l (10 s)', 'Bird dog 5-3-1 c/l (10 s)', 'Bird dog 5-3-1 c/l (15 s)'] },
-    { ex: 'dead-bug', text: 'Dead bug 6 c/l, lento y exhalando' },
-    { ex: 'oso', text: ['Oso sostenido 2 × 15 s', 'Oso con toques de hombro 2 × 8 c/l', 'Gateo del oso 2 × 5 m adelante y atrás'] },
+    { ex: 'dead-bug', text: 'Dead bug 8 c/l' },
+    { ex: 'bird-dog', text: 'Bird dog 8 c/l' },
+    { ex: 'plancha', text: ['Plancha 30 s', 'Plancha 40 s', 'Plancha 45 s'] },
+    { ex: 'plancha-lateral', text: ['Plancha lateral 20 s c/l', 'Plancha lateral 25 s c/l', 'Plancha lateral 30 s c/l'] },
   ] as Drill[],
 };
 
@@ -145,54 +143,43 @@ export const ROUTINES: Record<RoutineId, Routine> = {
 };
 
 // ---------- Calentamientos (formato RAMP) y circuitos ----------
-const E = 'Elevar', AM = 'Activar y movilizar', P = 'Potenciar';
-export const WARMUPS: Record<WarmupId, { name: string; items: Drill[] }> = {
-  inf: { name: 'Calentamiento pierna + empuje', items: [
-    { phase: E, text: "4′ bici o remo suave" },
-    { phase: AM, ex: 'caminata-lateral', text: 'Caminata lateral con banda 10 c/l' },
-    { phase: AM, ex: 'mejor-del-mundo', text: '"El mejor del mundo" 4 c/l' },
-    { phase: AM, ex: 'sentadilla-cosaca', text: 'Sentadilla cosaca 5 c/l' },
-    { phase: AM, ex: 'flexion-escapular', text: 'Flexiones escapulares × 10' },
-    { phase: AM, ex: 'separacion-banda', text: 'Separación con banda × 15' },
-    { phase: P, ex: 'sentadilla-salto', text: '2 × 3 sentadillas con salto' },
-    { phase: P, ex: 'sentadilla-barra', text: 'Aproximación de sentadilla: barra sola × 8, 50 % × 5, 70 % × 3' },
-    { phase: P, ex: 'press-banca', text: 'Aproximación de press (antes de A1): barra × 10, 60 % × 5' },
+/**
+ * Calentamientos cortos (5–8′): 1) moverse suave para subir el pulso, 2) 2–3 movimientos del día,
+ * 3) en pesas, 2 series livianas del primer ejercicio pesado (lo que más respaldo tiene en los estudios).
+ */
+const APPROACH = '2 series livianas antes de la primera serie: 8 reps con poco peso y 4 con más peso';
+export const WARMUPS: Record<WarmupId, { name: string; info?: string; items: Drill[] }> = {
+  inf: { name: 'Calentamiento', items: [
+    { text: '5′ bici o remo suave' },
+    { ex: 'sentadilla-aire', text: 'Sentadilla al aire × 10' },
+    { ex: 'mejor-del-mundo', text: '"El mejor del mundo" 3 c/l' },
+    { ex: 'separacion-banda', text: 'Separación con banda × 15' },
+    { ex: 'sentadilla-barra', text: `Sentadilla y press: ${APPROACH}` },
   ] },
-  sup: { name: 'Calentamiento pierna + tirón', items: [
-    { phase: E, text: "4′ remo suave" },
-    { phase: AM, ex: 'libro-abierto', text: 'Libro abierto 6 c/l' },
-    { phase: AM, ex: 'bisagra-palo', text: 'Bisagra con palo × 10' },
-    { phase: AM, ex: 'puente-gluteo', text: 'Puente de glúteo 10 con pausa' },
-    { phase: AM, ex: 'face-pull', text: 'Face pull con banda × 12' },
-    { phase: P, ex: 'pogo', text: 'Saltitos de tobillo (pogo) 2 × 10' },
-    { phase: P, ex: 'hip-thrust', text: 'Aproximación de hip thrust: barra × 10, 50 % × 6, 75 % × 3' },
+  sup: { name: 'Calentamiento', items: [
+    { text: '5′ remo o bici suave' },
+    { ex: 'puente-gluteo', text: 'Puente de glúteo × 10' },
+    { ex: 'bisagra-palo', text: 'Bisagra con palo × 10' },
+    { ex: 'face-pull', text: 'Face pull con banda × 12' },
+    { ex: 'hip-thrust', text: `Hip thrust: ${APPROACH}` },
   ] },
-  full: { name: 'Calentamiento full body', items: [
-    { phase: E, ex: 'jumping-jacks', text: 'Jumping jacks 30 s' },
-    { phase: E, ex: 'skipping', text: 'Skipping 2 × 15 m' },
-    { phase: AM, ex: 'inchworm', text: 'Inchworm × 5' },
-    { phase: AM, ex: 'mejor-del-mundo', text: '"El mejor del mundo" 4 c/l' },
-    { phase: AM, ex: 'bisagra-palo', text: 'Bisagra con palo × 10' },
-    { phase: P, ex: 'pogo', text: 'Saltitos de tobillo (pogo) 2 × 10' },
-    { phase: P, ex: 'swing-kettlebell', text: 'Swing liviano × 10' },
-    { phase: P, ex: 'peso-muerto', text: 'Aproximación de peso muerto: 40 % × 5, 60 % × 3, 75 % × 2' },
+  full: { name: 'Calentamiento', items: [
+    { ex: 'jumping-jacks', text: 'Jumping jacks 1′' },
+    { ex: 'inchworm', text: 'Inchworm × 5' },
+    { ex: 'bisagra-palo', text: 'Bisagra con palo × 10' },
+    { ex: 'peso-muerto', text: `Peso muerto: ${APPROACH}` },
   ] },
-  run: { name: 'Calentamiento de trote', items: [
-    { phase: E, text: "5′ caminata rápida o trote muy suave" },
-    { phase: AM, ex: 'balanceo-pierna', text: 'Balanceo de pierna 10 c/l' },
-    { phase: AM, ex: 'zancada-caminando', text: 'Zancada caminando con rotación 6 c/l' },
-    { phase: P, ex: 'skipping', text: 'Skipping 2 × 15 m' },
-    { phase: P, ex: 'talones-gluteo', text: 'Talones al glúteo 2 × 15 m' },
-    { phase: P, ex: 'pogo', text: 'Pogo 2 × 10' },
-    { phase: P, text: '2 progresivos de 15 s' },
+  run: { name: 'Calentamiento', items: [
+    { text: '5′ caminata rápida o trote muy suave' },
+    { ex: 'balanceo-pierna', text: 'Balanceo de pierna 10 c/l' },
+    { ex: 'zancada-caminando', text: 'Zancada caminando 6 c/l' },
+    { ex: 'skipping', text: 'Skipping 2 × 20 m' },
   ] },
-  row: { name: 'Calentamiento de remo', items: [
-    { phase: E, text: "3′ remo muy suave" },
-    { phase: AM, ex: 'libro-abierto', text: 'Libro abierto 6 c/l' },
-    { phase: AM, ex: 'gato-vaca', text: 'Gato-vaca × 8' },
-    { phase: AM, ex: 'flexor-cadera', text: 'Flexor de cadera 30 s c/l' },
-    { phase: AM, ex: 'palada-banda', text: 'Palada con banda 12 c/l' },
-    { phase: P, text: '3 × 5 paladas fuertes en el remoergómetro' },
+  row: { name: 'Calentamiento', items: [
+    { text: '3′ remo muy suave' },
+    { ex: 'gato-vaca', text: 'Gato-vaca × 8' },
+    { ex: 'flexor-cadera', text: 'Flexor de cadera 30 s c/l' },
+    { text: '3 × 5 paladas fuertes' },
   ] },
 };
 
