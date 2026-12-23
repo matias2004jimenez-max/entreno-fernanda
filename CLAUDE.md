@@ -28,7 +28,7 @@ App para el celular (PWA instalable) que guía el plan de entrenamiento de Ferna
 - Pulso en el FIT: objetivo de FC personalizado = bpm + 100 (así lo define el formato FIT). `src/fit.js` ya lo hace.
 - Deporte en el FIT: trote = 1 (running); remo = 0 (generic), porque no todos los relojes aceptan entrenos de paleo.
 - Textos en español de Chile. Interfaz pensada para 360 px de ancho, botones de 44 px, modo claro y oscuro.
-- Diseño: fondo claro cálido, color dominante azul lago `#0d5c63`, acento coral `#ff5a3c` (los mismos del PDF del plan anterior), tipografía Barlow / Barlow Condensed.
+- Diseño (dic 2026): pastel cálido y orgánico (crema, lavanda #6f5fb0, rosa #c9587a, menta, durazno), tarjetas redondeadas sin bordes, menú inferior flotante de 4 pestañas (Hoy, Plan, Ejercicios, Yo). Tipografías Fraunces (títulos) y Nunito (texto) vía Fontsource; íconos Lucide; animaciones Motion; confeti canvas-confetti al terminar. Los enlaces `#/ej/<id>` abren la ficha en una hoja inferior (`src/lib/sheet.ts`) sin cambiar de pantalla.
 
 ## Antes de dar algo por terminado
 - `node tests/fit.test.js` y decodificar con `pip install garmin-fit-sdk` (ver script en tests).

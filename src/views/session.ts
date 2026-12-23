@@ -7,6 +7,11 @@ import { get, save, getLog, logKey, type StrengthLog, type CardioLog, type Simpl
 import { dayStatus, setsFor, repsFor, restFor, exFor, loadFor, rirFor, topOf, unitLabel, suggest, fmtKg, STATUS_LABEL, STATUS_EFFECT } from '../lib/training.ts';
 import { cardioPlan, zoneBpm, totalSec, fmtDur, fitSteps, fitSport, fitWorkoutName, fitFileName, type CardioId } from '../lib/cardio.ts';
 import { esc, $, $$, num, exThumb, videoLink, startRest, stopRest, keepAwake, toast, download } from '../ui.ts';
+import { icon } from '../icons.ts';
+import confetti from 'canvas-confetti';
+
+/** Pequeña celebración al terminar una sesión (se omite con "reducir movimiento"). */
+const celebrate = () => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) confetti({ particleCount: 90, spread: 70, origin: { y: 0.85 }, colors: ['#9b8ad6', '#f2a3b8', '#a8dcc2', '#f6c99a'], disableForReducedMotion: true }); };
 import { FIT } from '../lib/fitcodec.ts';
 import { strengthFitSteps, strengthFitName, strengthFitFile, STRENGTH_SPORT, STRENGTH_SUB } from '../lib/strengthfit.ts';
 
@@ -20,7 +25,7 @@ function checklist(title: string, items: Drill[], checked: number[], group: stri
       return `${head}<li><label class="check">
       <input type="checkbox" data-group="${group}" data-i="${i}" ${checked.includes(i) ? 'checked' : ''}>
       ${it.ex ? exThumb(it.ex, 'mini') : '<span class="mini noimg" aria-hidden="true">·</span>'}
-      <span>${esc(drillText(it, phase))}${it.ex ? ` <a class="info" href="#/ej/${it.ex}" aria-label="Ver ejercicio">ⓘ</a>` : ''}</span></label></li>`;
+      <span>${esc(drillText(it, phase))}${it.ex ? ` <a class="info" href="#/ej/${it.ex}" aria-label="Ver cómo se hace">${icon('info', 18)}</a>` : ''}</span></label></li>`;
     }).join('')}</ul></details>`;
 }
 const coreList = (checked: number[], phase: Phase) =>
@@ -87,7 +92,7 @@ function strength(root: HTMLElement, date: string, rid: RoutineId, week: number)
       const sug = suggest(d, exId, rx, date, week);
       const corporal = loadFor(rx, week) === 'corporal';
       return `<section class="card ex ${rx.pair ? 'paired' : ''}" data-key="${rx.key}">
-        <div class="exhead">${exThumb(exId)}
+        <div class="exhead"><a class="thumb-link" href="#/ej/${exId}" aria-label="Ver cómo se hace ${esc(e.name)}">${exThumb(exId)}</a>
           <div><h2>${pairTag}${rx.basic ? '<span class="star" title="Básico">★</span> ' : ''}${esc(e.name)}</h2>
           <p class="rx"><b>${it.sets.length} × ${esc(reps)}${u !== 'reps' ? ' ' + u : ''}</b>${rx.perSide ? ' c/l' : ''} · ${restTxt}</p>${videoLink(e.name, 'Video')}</div></div>
         <p class="cue">${esc(e.cue)}</p>
@@ -188,7 +193,7 @@ function strength(root: HTMLElement, date: string, rid: RoutineId, week: number)
 
   $('#finish', root).addEventListener('click', () => {
     log.done = true; persist(); stopRest(); keepAwake(false);
-    toast('¡Sesión guardada! 💪'); location.hash = `#/d/${date}`;
+    celebrate(); toast('¡Sesión guardada!'); location.hash = `#/d/${date}`;
   });
   keepAwake(true);
 }
@@ -283,7 +288,7 @@ function cardio(root: HTMLElement, date: string, id: CardioId, week: number) {
     persist(); pace();
   });
   $('#fit', root).addEventListener('click', () => { const f = fitFor(id, week, st); download(f.name, f.data); toast(`Descargado ${f.name}`); });
-  $('#finish', root).addEventListener('click', () => { log.done = true; persist(); toast('¡Cardio guardado!'); location.hash = `#/d/${date}`; });
+  $('#finish', root).addEventListener('click', () => { log.done = true; persist(); celebrate(); toast('¡Cardio guardado!'); location.hash = `#/d/${date}`; });
 }
 export const paceStr = (min: number, km: number) => { const s = Math.round((min * 60) / km); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
@@ -305,5 +310,5 @@ function simple(root: HTMLElement, date: string, id: SessionType, week: number) 
     else log.checks = toggle(log.checks, i, on);
     persist();
   }, { m: MOBILITY.items.length, core: CORE_ACTIVATION.items.length });
-  $('#finish', root).addEventListener('click', () => { log.done = true; persist(); toast('Guardado'); location.hash = `#/d/${date}`; });
+  $('#finish', root).addEventListener('click', () => { log.done = true; persist(); celebrate(); toast('Guardado'); location.hash = `#/d/${date}`; });
 }

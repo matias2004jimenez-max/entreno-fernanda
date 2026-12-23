@@ -17,3 +17,10 @@ Notas:
 ## Imágenes de ejercicios
 - 58 fotos en `assets/img` vienen de [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (dominio público). En varios ejercicios nuevos la foto es el equivalente más parecido de esa base: Crunches → curl-up de McGill, Rear Leg Raises → bird dog, Groiners → oso, 90/90 Hamstring → respiración 90/90, Side-Lying Floor Stretch → libro abierto, Rope Jumping → pogo, Good Morning → bisagra con palo, Barbell Side Split Squat → sentadilla cosaca, Seated Cable Rows → palada con banda.
 - `Jumping_Jacks.webp` y `Tibialis_Wall_Raise.webp` son ilustraciones propias hechas para la app.
+
+## Librerías de interfaz (22 dic 2026)
+Elegidas para que la app se sienta más orgánica, sin cambiar a un framework:
+- [Lucide](https://github.com/lucide-icons/lucide) (ISC): íconos de línea en vez de emojis (`src/icons.ts`).
+- [Motion](https://github.com/motiondivision/motion) (MIT): entrada suave de las tarjetas y la hoja inferior con resorte.
+- [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC): celebración al terminar una sesión; respeta "reducir movimiento".
+- [Fontsource](https://github.com/fontsource/font-files) Nunito y Fraunces (OFL): tipografías redondeadas y cálidas, incluidas en la app (funcionan sin internet).

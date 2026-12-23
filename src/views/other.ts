@@ -6,6 +6,7 @@ import { get, save, exportJSON, importJSON, type StrengthLog, type CardioLog } f
 import { zoneBpm, tanaka, CARDIO_IDS, cardioPlan, blockLabel, type CardioId } from '../lib/cardio.ts';
 import { fmtKg } from '../lib/training.ts';
 import { esc, $, $$, num, exThumb, imgUrl, videoLink, download, toast } from '../ui.ts';
+import { icon } from '../icons.ts';
 import { isDone } from './day.ts';
 import { fitFor, strengthFitFor, blocksHtml, paceStr } from './session.ts';
 import { STRENGTH_IDS } from '../lib/strengthfit.ts';
@@ -58,9 +59,10 @@ export function renderLibrary(root: HTMLElement) {
   $$('[data-c]', root).forEach((b) => b.addEventListener('click', () => { libCat = b.dataset.c as Category | ''; $$('[data-c]', root).forEach((x) => x.classList.toggle('on', x === b)); draw(); }));
 }
 
-export function renderExercise(root: HTMLElement, id: string) {
+/** Ficha de un ejercicio (se usa en la hoja inferior y en la ruta #/ej/). */
+export function exerciseHtml(id: string) {
   const e = EX_BY_ID[id];
-  if (!e) { root.innerHTML = '<p class="card">Ejercicio no encontrado.</p>'; return; }
+  if (!e) return '<p>Ejercicio no encontrado.</p>';
   const where: string[] = [];
   Object.values(ROUTINES).forEach((r) => r.items.forEach((rx) => { if (rx.ex.includes(id)) where.push(r.name); }));
   Object.values(WARMUPS).forEach((w) => { if (w.items.some((i) => i.ex === id)) where.push(w.name); });
@@ -69,8 +71,7 @@ export function renderExercise(root: HTMLElement, id: string) {
   Object.values(ROUTINES).forEach((r) => { if (r.finisher?.items.some((i) => i.ex === id)) where.push(r.finisher.name); });
   if (MOBILITY.items.some((i) => i.ex === id)) where.push(MOBILITY.name);
   const hist = loadHistory(id);
-  root.innerHTML = `<a class="back" href="#/ejercicios">← Ejercicios</a>
-    <article class="card exdetail">${imgUrl(e.img) ? `<img src="${imgUrl(e.img)}" alt="${esc(e.name)}" class="big">` : ''}
+  return `<article class="exdetail">${imgUrl(e.img) ? `<img src="${imgUrl(e.img)}" alt="${esc(e.name)}" class="big">` : ''}
       <p class="eyebrow">${e.cat}</p><h1>${esc(e.name)}</h1>
       <p><b>Músculos:</b> ${esc(e.muscles)}</p><p class="cue"><b>Clave técnica:</b> ${esc(e.cue)}</p>
       <p>${videoLink(e.name)}</p><p class="tiny muted">Abre videos de técnica en YouTube; elige uno de un canal de entrenadores o fisioterapeutas.</p><p><b>Alternativa:</b> ${esc(e.alt)}</p>
@@ -78,6 +79,10 @@ export function renderExercise(root: HTMLElement, id: string) {
       ${hist.length ? `<h2>Tu historial</h2>${spark(hist.map((h) => h.kg))}<ul class="small">${hist.slice(-6).reverse().map((h) => `<li>${fmtShort(h.date)}: ${fmtKg(h.kg)} kg × ${h.reps}</li>`).join('')}</ul>` : ''}
       ${e.img ? '<p class="tiny muted">Imagen: free-exercise-db (dominio público).</p>' : ''}
     </article>`;
+}
+
+export function renderExercise(root: HTMLElement, id: string) {
+  root.innerHTML = `<a class="back" href="#/ejercicios" data-back>← Volver</a><div class="card">${exerciseHtml(id)}</div>`;
 }
 
 /** Mejor carga por sesión de un ejercicio (kg máximo y reps de esa serie). */
@@ -104,11 +109,14 @@ function spark(vals: number[]) {
 
 // ---------- Garmin ----------
 let gWeek = 0;
+/** Pestañas de la sección "Yo": progreso y Garmin. */
+const yoTabs = (on: 'progreso' | 'garmin') => `<div class="seg btabs"><a class="${on === 'progreso' ? 'on' : ''}" href="#/progreso">${icon('trend', 18)} Progreso</a><a class="${on === 'garmin' ? 'on' : ''}" href="#/garmin">${icon('watch', 18)} Garmin</a></div>`;
+
 export function renderGarmin(root: HTMLElement) {
   const d = get();
   gWeek ||= planPos(today())?.week ?? 1;
   const zones = ([1, 2, 3, 4, 5] as Zone[]).map((z) => ({ z, pct: ZONES[z], bpm: zoneBpm(z, d.hr) }));
-  root.innerHTML = `<header class="dayhead"><h1>Garmin</h1><p class="muted">Pulso, zonas y entrenos de pesas y cardio para el reloj.</p></header>
+  root.innerHTML = `<header class="dayhead"><h1>Yo</h1></header>${yoTabs('garmin')}<p class="muted small">Pulso, zonas y entrenos para el reloj.</p>
     <section class="card" id="hrf"><h2>Frecuencia cardíaca</h2>
       <div class="grid3">
         <label>FC máx<input type="number" inputmode="numeric" name="max" value="${d.hr.max}"></label>
@@ -207,7 +215,7 @@ export function renderProgress(root: HTMLElement) {
   const runs = Object.entries(d.logs).filter(([, l]) => l.type === 'cardio' && (l as CardioLog).done)
     .map(([k, l]) => ({ date: k.split('|')[0], ...(l as CardioLog) })).sort((a, b) => b.date.localeCompare(a.date));
 
-  root.innerHTML = `<header class="dayhead"><h1>Progreso</h1></header>
+  root.innerHTML = `<header class="dayhead"><h1>Yo</h1></header>${yoTabs('progreso')}
     <section class="card"><h2>Adherencia</h2>
       ${due ? `<p class="big-num">${pct} %</p><p class="muted small">${done} de ${due} sesiones obligatorias (pesas y trote) hasta hoy.</p>
         <div class="bars">${perWeek.map((w) => `<div title="Semana ${w.n}: ${w.done}/${w.due}"><span style="height:${(100 * w.done) / w.due}%"></span><small>${w.n}</small></div>`).join('')}</div>`

@@ -4,17 +4,20 @@ import { planPos, sessionsFor, fmtLong, fmtShort, dowShort, weekDates, today, di
 import { get, save, getLog, type DayCheck } from '../lib/store.ts';
 import { autoStatus, dayStatus, rirFor, STATUS_LABEL, STATUS_EFFECT } from '../lib/training.ts';
 import { esc, $, $$, num } from '../ui.ts';
+import { icon, type IconName } from '../icons.ts';
 
-const ICON: Record<string, string> = { pesas: '🏋️', cardio: '🏃', movilidad: '🧘', descanso: '🌿' };
-const sessionIcon = (s: Session) => (s.id.startsWith('remo') ? '🚣' : ICON[s.kind]);
+const ICON: Record<string, IconName> = { pesas: 'dumbbell', cardio: 'run', movilidad: 'leaf', descanso: 'moon' };
+export const sessionIconName = (s: Session): IconName => (s.id.startsWith('remo') ? 'row' : ICON[s.kind]);
+const sessionIcon = (s: Session, size = 26) => icon(sessionIconName(s), size);
 export const isDone = (date: string, s: Session) => !!getLog(date, s.id)?.done;
 
-function sessionCard(date: string, s: Session) {
+function sessionCard(date: string, s: Session, main = false) {
   const done = isDone(date, s);
-  return `<a class="card session ${done ? 'done' : ''} ${s.optional ? 'optional' : ''}" href="#/s/${date}/${s.id}">
-    <span class="sicon" aria-hidden="true">${sessionIcon(s)}</span>
-    <span class="sbody"><strong>${esc(s.title)}</strong><small>${esc(s.sub)}</small></span>
-    <span class="sgo">${done ? '✓ Hecho' : s.kind === 'descanso' ? 'Ver' : 'Empezar'}</span>
+  const go = done ? `${icon('check', 18)} Hecho` : s.kind === 'descanso' ? 'Ver' : `${icon('play', 16)} Empezar`;
+  return `<a class="card session k-${s.id.startsWith('remo') ? 'remo' : s.kind} ${main ? 'main' : ''} ${done ? 'done' : ''} ${s.optional ? 'optional' : ''}" href="#/s/${date}/${s.id}">
+    <span class="sicon">${sessionIcon(s, main ? 34 : 24)}</span>
+    <span class="sbody">${main ? '<em>Hoy toca</em>' : ''}<strong>${esc(s.title)}</strong><small>${esc(s.sub)}</small></span>
+    <span class="sgo">${go}</span>
   </a>`;
 }
 
@@ -25,7 +28,7 @@ export function weekStrip(week: number, active: string) {
     const done = ss.some((x) => isDone(d, x));
     const pend = ss.length && !done && d < today();
     return `<a role="listitem" href="#/d/${d}" class="${d === active ? 'on' : ''} ${done ? 'ok' : ''} ${pend ? 'miss' : ''} ${d === today() ? 'today' : ''}">
-      <small>${dowShort(d)}</small><b>${Number(d.slice(8))}</b><i>${done ? '✓' : ss.length ? ss.map(sessionIcon)[0] : '·'}</i></a>`;
+      <small>${dowShort(d)}</small><b>${Number(d.slice(8))}</b><i>${done ? icon('check', 14) : ss.length ? sessionIcon(ss[0], 15) : '·'}</i></a>`;
   }).join('')}</div>`;
 }
 
@@ -34,8 +37,8 @@ function statusCard(date: string) {
   const c: DayCheck = d.checks[date] ?? { bb: null, hrv: null, badSleep: false, hrvLow2: false, sick: false, override: null };
   const auto = autoStatus(c);
   const st = dayStatus(d, date);
-  return `<section class="card status st-${st}" id="status">
-    <div class="row between"><h2>Estado del día</h2><span class="chip st-${st}">${STATUS_LABEL[st]}</span></div>
+  return `<details class="card status st-${st}" id="status" ${statusOpen ? 'open' : ''}>
+    <summary><span class="row">${icon('heart', 20)}<h2>¿Cómo amaneciste?</h2></span><span class="chip st-${st}">${STATUS_LABEL[st]}</span></summary>
     <p class="muted small">Mira tu Garmin al despertar. ${esc(STATUS_EFFECT[st])}</p>
     <div class="grid2">
       <label>Body Battery<input type="number" inputmode="numeric" min="0" max="100" name="bb" value="${c.bb ?? ''}" placeholder="0–100"></label>
@@ -54,12 +57,14 @@ function statusCard(date: string) {
     <details><summary>Reglas</summary><ul class="small">
       <li><b>Bien:</b> ${esc(DAY_STATUS_RULES.bien)}</li><li><b>Regular:</b> ${esc(DAY_STATUS_RULES.regular)}</li>
       <li><b>Cansada:</b> ${esc(DAY_STATUS_RULES.cansada)}</li><li class="warn">${esc(DAY_STATUS_RULES.alerta)}</li></ul></details>
-  </section>`;
+  </details>`;
 }
 
+let statusOpen = false;
 function bindStatus(root: HTMLElement, date: string, rerender: () => void) {
   const card = $('#status', root);
   if (!card) return;
+  card.addEventListener('toggle', () => { statusOpen = (card as HTMLDetailsElement).open; });
   const upd = (f: (c: DayCheck) => void) => save((d) => {
     const c = (d.checks[date] ??= { bb: null, hrv: null, badSleep: false, hrvLow2: false, sick: false, override: null });
     f(c); c.updated = Date.now();
@@ -108,20 +113,21 @@ export function renderDay(root: HTMLElement, date: string, isToday: boolean) {
       const st = dayStatus(d, date);
       const ss = sessionsFor(date, d);
       const note = specialNote(date);
+      const mainIdx = ss.findIndex((x) => !x.optional && x.kind !== 'descanso');
       body = `
-        <header class="dayhead">
-          <p class="eyebrow">Semana ${pos.week}/12 · Fase ${ph.n} · ${esc(ph.name)}</p>
+        <header class="dayhead hello">
+          <p class="eyebrow">Semana ${pos.week}/12 · ${esc(ph.name)}${pos.info.deload ? ' · Descarga' : ''}</p>
           <h1>${isToday ? 'Hoy, ' : ''}${esc(fmtLong(date))}</h1>
-          <p class="muted">RIR de la semana: <b>${esc(pos.info.rir)}</b>${st !== 'bien' ? ` → hoy <b>${esc(rirFor(pos.week, st))}</b>` : ''}${pos.info.deload ? ' · <b>Descarga</b>' : ''}${pos.info.extraSetBasics ? ' · +1 serie en básicos ★' : ''}</p>
-          ${pos.info.note ? `<p class="note">${esc(pos.info.note)}</p>` : ''}
+          <p class="muted small">Termina cada serie con <b>${esc(st !== 'bien' ? rirFor(pos.week, st) : pos.info.rir)}</b> reps en reserva${st !== 'bien' ? ` (hoy ${STATUS_LABEL[st].toLowerCase()})` : ''}.</p>
         </header>
-        <div class="grid2 bquick"><a class="btn" href="#/pizarra/${date}/dia">📋 Pizarra del día</a><a class="btn ghost" href="#/pizarra/${date}/semana">🗓 Pizarra semanal</a></div>
-        ${note ? `<div class="card special">📌 ${esc(note)}</div>` : ''}
-        ${holidayToggle(date)}
-        <div class="sessions">${ss.map((s, i) => (s.orWith && i > 0 && ss[i - 1].orWith ? '<p class="or">o bien</p>' : '') + sessionCard(date, s)).join('')}</div>
         ${weekStrip(pos.week, date)}
-        <nav class="row between small"><a href="#/d/${addDays(date, -1)}">← ${fmtShort(addDays(date, -1))}</a><a href="#/plan">Plan completo</a><a href="#/d/${addDays(date, 1)}">${fmtShort(addDays(date, 1))} →</a></nav>
-        ${statusCard(date)}`;
+        ${pos.info.note ? `<p class="note">${esc(pos.info.note)}</p>` : ''}
+        ${note ? `<div class="card special">${esc(note)}</div>` : ''}
+        ${holidayToggle(date)}
+        <div class="sessions">${ss.map((s, i) => (s.orWith && i > 0 && ss[i - 1].orWith ? '<p class="or">o bien</p>' : '') + sessionCard(date, s, i === mainIdx)).join('')}</div>
+        <div class="pills"><a href="#/pizarra/${date}/dia">${icon('board', 18)} Pizarra del día</a><a href="#/pizarra/${date}/semana">${icon('week', 18)} Pizarra semanal</a></div>
+        ${statusCard(date)}
+        <nav class="daynav"><a href="#/d/${addDays(date, -1)}">${icon('left', 18)} ${fmtShort(addDays(date, -1))}</a><a href="#/d/${addDays(date, 1)}">${fmtShort(addDays(date, 1))} ${icon('right', 18)}</a></nav>`;
     }
     root.innerHTML = body;
     bindStatus(root, date, draw);

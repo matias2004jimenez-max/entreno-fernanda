@@ -1,23 +1,38 @@
-import '@fontsource/barlow/latin-400.css';
-import '@fontsource/barlow/latin-600.css';
-import '@fontsource/barlow-condensed/latin-600.css';
-import '@fontsource/barlow-condensed/latin-700.css';
+import '@fontsource-variable/nunito/wght.css';
+import '@fontsource-variable/fraunces/wght.css';
 import './style.css';
 
 import { today, type SessionType } from './lib/schedule.ts';
 import { renderDay } from './views/day.ts';
 import { renderSession } from './views/session.ts';
 import { renderBoard } from './views/board.ts';
-import { renderPlan, renderLibrary, renderExercise, renderGarmin, renderProgress } from './views/other.ts';
+import { renderPlan, renderLibrary, renderExercise, exerciseHtml, renderGarmin, renderProgress } from './views/other.ts';
+import { openSheet } from './lib/sheet.ts';
+import { icon, type IconName } from './icons.ts';
+import { animate, stagger } from 'motion';
 import { initRest, keepAwake, toast, $$ } from './ui.ts';
 import { initSync } from './lib/sync.ts';
 
 const view = document.getElementById('view')!;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+// Posición de cada pantalla: al volver a una pantalla se queda donde estaba.
+const scrollPos = new Map<string, number>();
+let current = location.hash;
+window.addEventListener('scroll', () => scrollPos.set(current, window.scrollY), { passive: true });
+
+// Los enlaces a un ejercicio abren una hoja encima, sin salir de la pantalla (sesión, lista filtrada, pizarra).
+document.addEventListener('click', (e) => {
+  const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#/ej/"]');
+  if (a) { e.preventDefault(); openSheet(exerciseHtml(a.getAttribute('href')!.split('/')[2])); return; }
+  const back = (e.target as HTMLElement).closest('[data-back]');
+  if (back && history.length > 1) { e.preventDefault(); history.back(); }
+});
 
 function route() {
   const [, a = 'hoy', b, c] = location.hash.split('/');
   keepAwake(false);
-  const tab = a === 'pizarra' ? 'hoy' : a === 's' || a === 'd' ? (b === today() ? 'hoy' : 'plan') : a === 'ej' ? 'ejercicios' : a;
+  const tab = a === 'pizarra' ? 'hoy' : a === 's' || a === 'd' ? (b === today() ? 'hoy' : 'plan') : a === 'ej' ? 'ejercicios' : a === 'garmin' || a === 'progreso' ? 'yo' : a;
   $$('#nav a').forEach((l) => l.setAttribute('aria-current', l.dataset.tab === tab ? 'page' : 'false'));
   switch (a) {
     case 'd': renderDay(view, b, b === today()); break;
@@ -30,9 +45,13 @@ function route() {
     case 'progreso': renderProgress(view); break;
     default: renderDay(view, today(), true);
   }
-  if (a !== 'plan') window.scrollTo(0, 0);
+  current = location.hash;
+  if (a !== 'plan') window.scrollTo(0, scrollPos.get(current) ?? 0);
+  if (!reduce.matches) animate(view.children, { opacity: [0, 1], y: [14, 0] }, { delay: stagger(0.035, { startDelay: 0 }), duration: 0.38, ease: [0.22, 1, 0.36, 1] });
 }
 window.addEventListener('hashchange', route);
+// Íconos del menú inferior.
+$$<HTMLElement>('#nav a').forEach((l) => l.insertAdjacentHTML('afterbegin', icon(l.dataset.ic as IconName, 23)));
 initRest();
 route();
 
