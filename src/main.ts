@@ -8,12 +8,13 @@ import { renderSession } from './views/session.ts';
 import { renderBoard } from './views/board.ts';
 import { renderPlan, renderLibrary, renderExercise, exerciseHtml, renderGarmin, renderProgress } from './views/other.ts';
 import { openSheet } from './lib/sheet.ts';
+import { renderFocus, leaveFocus } from './views/focus.ts';
 import { icon, type IconName } from './icons.ts';
 import { animate, stagger } from 'motion';
 import { initRest, keepAwake, toast, $$ } from './ui.ts';
 import { initSync } from './lib/sync.ts';
 
-const view = document.getElementById('view')!;
+let view = document.getElementById('view')!;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Posición de cada pantalla: al volver a una pantalla se queda donde estaba.
@@ -32,11 +33,17 @@ document.addEventListener('click', (e) => {
 function route() {
   const [, a = 'hoy', b, c] = location.hash.split('/');
   keepAwake(false);
-  const tab = a === 'pizarra' ? 'hoy' : a === 's' || a === 'd' ? (b === today() ? 'hoy' : 'plan') : a === 'ej' ? 'ejercicios' : a === 'garmin' || a === 'progreso' ? 'yo' : a;
+  leaveFocus();
+  // Contenedor nuevo en cada pantalla: así no se acumulan los eventos de pantallas anteriores
+  // (antes, marcar algo en una sesión podía registrarse también en otra abierta antes).
+  const fresh = view.cloneNode(false) as HTMLElement;
+  view.replaceWith(fresh); view = fresh;
+  const tab = a === 'pizarra' ? 'hoy' : a === 's' || a === 'd' || a === 'go' ? (b === today() ? 'hoy' : 'plan') : a === 'ej' ? 'ejercicios' : a === 'garmin' || a === 'progreso' ? 'yo' : a;
   $$('#nav a').forEach((l) => l.setAttribute('aria-current', l.dataset.tab === tab ? 'page' : 'false'));
   switch (a) {
     case 'd': renderDay(view, b, b === today()); break;
     case 's': renderSession(view, b, c as SessionType); break;
+    case 'go': renderFocus(view, b, c as SessionType); break;
     case 'pizarra': renderBoard(view, b, c); break;
     case 'plan': renderPlan(view); break;
     case 'ejercicios': renderLibrary(view); break;

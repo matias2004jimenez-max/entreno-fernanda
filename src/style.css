@@ -300,3 +300,41 @@ dialog.sheet::backdrop { background: rgb(30 20 40 / .38); -webkit-backdrop-filte
 .sheet-x { position: sticky; top: 0; float: right; width: 40px; height: 40px; border-radius: 99px; border: 0; background: var(--soft); color: var(--primary); display: grid; place-items: center; cursor: pointer; z-index: 1; }
 .sheet .exdetail img.big { border-radius: 20px; margin-top: 4px; }
 .sheet .exdetail h1 { font-size: 1.6rem; }
+
+/* ================= Paso a paso ================= */
+body.focus-on .nav, body.focus-on #rest { display: none !important; }
+body.focus-on .wrap { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.btn.go { background: linear-gradient(135deg, #7d6bcf, #b45ad0); color: #fff; margin: 0 0 12px; }
+.focus { display: grid; gap: 12px; }
+.fbar { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; position: sticky; top: 0; z-index: 5; padding: 6px 0;
+  background: color-mix(in srgb, var(--bg) 85%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.fx { width: 44px; height: 44px; border-radius: 99px; display: grid; place-items: center; background: var(--card); box-shadow: var(--shadow); color: var(--ink); }
+.fprog { height: 10px; border-radius: 99px; background: var(--soft); overflow: hidden; }
+.fprog span { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #a8dcc2, #7d6bcf); transition: width .5s var(--ease); }
+.fcount { font-weight: 800; color: var(--primary); font-size: .9rem; min-width: 3.2em; text-align: right; }
+.fstep { text-align: center; padding: 18px 16px 14px; }
+.fstep h1 { font-size: 2rem; margin: 10px 0 2px; }
+.fstep .eyebrow { margin-bottom: 6px; }
+.fimg { display: block; margin: 0 -4px; }
+.fimg img { width: 100%; max-height: 34vh; object-fit: cover; border-radius: 22px; background: #fff; display: block; }
+.ftarget { font-family: var(--display); font-size: 2.6rem; font-weight: 700; line-height: 1.05; color: var(--primary); margin: 4px 0 8px; }
+.fstep .cue { text-align: left; font-size: .95rem; }
+.fstep .sug { text-align: left; }
+.fstep .blocks { text-align: left; }
+.fin { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; text-align: left; } .fin.one { grid-template-columns: 1fr; }
+.fin input { font-size: 1.6rem; font-weight: 800; text-align: center; min-height: 60px; }
+.fnav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fnav button { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 46px; border: 0; border-radius: 99px; background: var(--soft); color: var(--primary); font: 700 .95rem var(--body); cursor: pointer; }
+.fnav button:disabled { opacity: .4; }
+.fnext { text-align: center; margin: 0; font-size: .95rem; }
+.center { text-align: center; }
+.frest { text-align: center; padding: 18px 16px; border-radius: 28px; color: #fff; background: linear-gradient(140deg, #7d6bcf, #c9587a); box-shadow: 0 12px 30px -10px rgb(125 107 207 / .6); }
+.frest[hidden] { display: none; }
+.frest .eyebrow { color: rgb(255 255 255 / .9); }
+.frest b { display: block; font-family: var(--display); font-size: 4.4rem; line-height: 1; margin: 6px 0 10px; font-variant-numeric: tabular-nums; }
+.frbar { height: 8px; border-radius: 99px; background: rgb(255 255 255 / .25); overflow: hidden; margin: 0 8px 12px; }
+.frbar span { display: block; height: 100%; width: 0; background: #fff; border-radius: 99px; transition: width .25s linear; }
+.frbtns { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+.frbtns button { min-height: 48px; border: 0; border-radius: 99px; background: rgb(255 255 255 / .2); color: #fff; font: 800 1rem var(--body); cursor: pointer; }
+.frest.over { background: linear-gradient(140deg, #3b8a61, #7fb88f); animation: pop .5s var(--ease); }
+.ftarget.long { font-size: 1.35rem; line-height: 1.25; }

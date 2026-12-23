@@ -14,7 +14,7 @@ export const isDone = (date: string, s: Session) => !!getLog(date, s.id)?.done;
 function sessionCard(date: string, s: Session, main = false) {
   const done = isDone(date, s);
   const go = done ? `${icon('check', 18)} Hecho` : s.kind === 'descanso' ? 'Ver' : `${icon('play', 16)} Empezar`;
-  return `<a class="card session k-${s.id.startsWith('remo') ? 'remo' : s.kind} ${main ? 'main' : ''} ${done ? 'done' : ''} ${s.optional ? 'optional' : ''}" href="#/s/${date}/${s.id}">
+  return `<a class="card session k-${s.id.startsWith('remo') ? 'remo' : s.kind} ${main ? 'main' : ''} ${done ? 'done' : ''} ${s.optional ? 'optional' : ''}" href="#/${!done && s.kind !== 'descanso' ? 'go' : 's'}/${date}/${s.id}">
     <span class="sicon">${sessionIcon(s, main ? 34 : 24)}</span>
     <span class="sbody">${main ? '<em>Hoy toca</em>' : ''}<strong>${esc(s.title)}</strong><small>${esc(s.sub)}</small></span>
     <span class="sgo">${go}</span>

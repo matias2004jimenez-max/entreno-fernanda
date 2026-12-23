@@ -11,7 +11,7 @@ import { icon } from '../icons.ts';
 import confetti from 'canvas-confetti';
 
 /** Pequeña celebración al terminar una sesión (se omite con "reducir movimiento"). */
-const celebrate = () => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) confetti({ particleCount: 90, spread: 70, origin: { y: 0.85 }, colors: ['#9b8ad6', '#f2a3b8', '#a8dcc2', '#f6c99a'], disableForReducedMotion: true }); };
+export const celebrate = () => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) confetti({ particleCount: 90, spread: 70, origin: { y: 0.85 }, colors: ['#9b8ad6', '#f2a3b8', '#a8dcc2', '#f6c99a'], disableForReducedMotion: true }); };
 import { FIT } from '../lib/fitcodec.ts';
 import { strengthFitSteps, strengthFitName, strengthFitFile, STRENGTH_SPORT, STRENGTH_SUB } from '../lib/strengthfit.ts';
 
@@ -31,6 +31,9 @@ function checklist(title: string, items: Drill[], checked: number[], group: stri
 const coreList = (checked: number[], phase: Phase) =>
   checklist(CORE_ACTIVATION.name, CORE_ACTIVATION.items, checked, 'core', phase, !checked.length, CORE_ACTIVATION.info);
 const toggle = (arr: number[], i: number, on: boolean) => (on ? [...new Set([...arr, i])].sort((a, b) => a - b) : arr.filter((x) => x !== i));
+
+/** Botón para seguir la sesión paso a paso, en grande. */
+const goButton = (date: string, id: string) => `<a class="btn go" href="#/go/${date}/${id}">${icon('play', 18)} Paso a paso</a>`;
 
 function head(date: string, title: string, sub: string, week: number) {
   const st = dayStatus(get(), date);
@@ -52,16 +55,14 @@ export function renderSession(root: HTMLElement, date: string, id: SessionType) 
 /** Compañero de superserie (A1 ↔ A2). */
 const partnerOf = (items: Rx[], rx: Rx) => (rx.pair ? items.find((x) => x.pair && x !== rx && x.pair[0] === rx.pair![0]) : undefined);
 
-function strength(root: HTMLElement, date: string, rid: RoutineId, week: number) {
+/** Registro de pesas del día, con una fila por serie de hoy (sin borrar lo ya anotado). Lo usan la sesión y el paso a paso. */
+export function strengthLogFor(date: string, rid: RoutineId, week: number) {
   const d = get();
   const r = ROUTINES[rid];
   const st = dayStatus(d, date);
-  const pos = planPos(date)!;
   const key = logKey(date, `pesas-${rid}`);
   const log: StrengthLog = (d.logs[key] as StrengthLog | undefined) ?? { type: 'pesas', routine: rid, week, warmup: [], items: {}, done: false, updated: Date.now() };
   log.core ??= []; log.finisher ??= []; log.stretch ??= [];
-  const est = STRETCHES[rid];
-  // Ajusta las filas por serie al número de series de hoy (sin borrar lo ya anotado).
   r.items.forEach((rx) => {
     const n = setsFor(rx, week, st);
     const ex = exFor(rx, week);
@@ -71,9 +72,19 @@ function strength(root: HTMLElement, date: string, rid: RoutineId, week: number)
     if (it.sets.length > n) it.sets = it.sets.filter((s, i) => i < n || s.done);
   });
   const persist = () => save((dd) => { log.updated = Date.now(); dd.logs[key] = log; });
-  const showFinisher = !!r.finisher && !pos.info.deload && st === 'bien';
+  const showFinisher = !!r.finisher && !planPos(date)!.info.deload && st === 'bien';
+  return { log: log as StrengthLog & Required<Pick<StrengthLog, 'core' | 'finisher' | 'stretch'>>, persist, st, showFinisher };
+}
+
+function strength(root: HTMLElement, date: string, rid: RoutineId, week: number) {
+  const d = get();
+  const r = ROUTINES[rid];
+  const pos = planPos(date)!;
+  const { log, persist, st, showFinisher } = strengthLogFor(date, rid, week);
+  const est = STRETCHES[rid];
 
   root.innerHTML = `${head(date, r.name, `${r.focus} · ${r.minutes} · RIR ${rirFor(week, st)}${pos.info.deload ? ' · Descarga' : ''}`, week)}
+    ${goButton(date, `pesas-${rid}`)}
     ${coreList(log.core, pos.phase)}
     ${checklist(WARMUPS[r.warmup].name, WARMUPS[r.warmup].items, log.warmup, 'warmup', pos.phase, !log.warmup.length)}
     ${r.items.map((rx, idx) => {
@@ -209,6 +220,12 @@ function bindChecklist(root: HTMLElement, on: (group: string, i: number, checked
 }
 
 // ---------- Cardio ----------
+export function cardioLogFor(date: string, id: CardioId, week: number) {
+  const key = logKey(date, id);
+  const log: CardioLog = (get().logs[key] as CardioLog) ?? { type: 'cardio', id, week, minutes: null, km: null, hrAvg: null, rpe: null, extra: [], done: false, updated: Date.now() };
+  log.warmup ??= []; log.core ??= []; log.stretch ??= [];
+  return log as CardioLog & Required<Pick<CardioLog, 'core' | 'warmup' | 'stretch'>>;
+}
 export function strengthFitFor(r: RoutineId, week: number, status: Parameters<typeof cardioPlan>[2]) {
   return { name: strengthFitFile(r, week, status), data: FIT.build(strengthFitName(r, week, status), STRENGTH_SPORT, strengthFitSteps(r, week, status), STRENGTH_SUB) };
 }
@@ -230,7 +247,7 @@ export function blocksHtml(id: CardioId, week: number, status: Parameters<typeof
 }
 
 /** Zonas que aparecen en la sesión, con sus pulsos y cómo se sienten. */
-function zoneLegend(blocks: ReturnType<typeof cardioPlan>['blocks']) {
+export function zoneLegend(blocks: ReturnType<typeof cardioPlan>['blocks']) {
   const hr = get().hr;
   const zs = [...new Set(blocks.flatMap((b) => (isRepeat(b) ? b.steps : [b])).map((s) => s.zone).filter(Boolean))].sort() as (1 | 2 | 3 | 4 | 5)[];
   if (!zs.length) return '';
@@ -243,8 +260,7 @@ function cardio(root: HTMLElement, date: string, id: CardioId, week: number) {
   const info = sessionInfo(id, week);
   const pos = planPos(date)!;
   const key = logKey(date, id);
-  const log: CardioLog = (d.logs[key] as CardioLog) ?? { type: 'cardio', id, week, minutes: null, km: null, hrAvg: null, rpe: null, extra: [], done: false, updated: Date.now() };
-  log.warmup ??= []; log.core ??= []; log.stretch ??= [];
+  const log = cardioLogFor(date, id, week);
   const isRun = id.startsWith('trote');
   const est = STRETCHES[isRun ? 'run' : 'row'];
   const wu = WARMUPS[isRun ? 'run' : 'row'];
@@ -252,6 +268,7 @@ function cardio(root: HTMLElement, date: string, id: CardioId, week: number) {
   const persist = () => save((dd) => { log.updated = Date.now(); dd.logs[key] = log; });
 
   root.innerHTML = `${head(date, info.title, p.title, week)}
+    ${goButton(date, id)}
     ${coreList(log.core, pos.phase)}
     ${checklist(wu.name, wu.items, log.warmup, 'warmup', pos.phase, !log.warmup.length)}
     <section class="card"><h2>Bloques</h2>${p.adjusted ? '<p class="note st-cansada">Ajustado por "Cansada": 70 % del tiempo, máximo Z2 y sin rectas.</p>' : ''}

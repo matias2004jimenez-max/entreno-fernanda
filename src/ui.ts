@@ -47,20 +47,27 @@ function beep() {
     });
   } catch { /* sin audio */ }
 }
-let timerEnd = 0, timerTotal = 0, tick: number | undefined;
+let timerEnd = 0, timerTotal = 0, tick: number | undefined, timerLabel = '';
+/** Estado del descanso para pantallas que lo muestran en grande (paso a paso). */
+export interface RestState { running: boolean; left: number; total: number; label: string }
+const restListeners = new Set<(r: RestState) => void>();
+export function onRest(cb: (r: RestState) => void) { restListeners.add(cb); return () => { restListeners.delete(cb); }; }
+const emitRest = (running: boolean, left = 0) => restListeners.forEach((cb) => cb({ running, left, total: timerTotal, label: timerLabel }));
+export const addRest = (sec: number) => { timerEnd += sec * 1000; timerTotal += sec; clearInterval(tick); tick = window.setInterval(renderRest, 250); renderRest(); };
 export function startRest(sec: number, label: string) {
   try { actx ??= new AudioContext(); actx.resume(); } catch { /* */ }
-  timerTotal = sec; timerEnd = Date.now() + sec * 1000;
+  timerTotal = sec; timerEnd = Date.now() + sec * 1000; timerLabel = label;
   const el = $('#rest');
   $('#rest-label', el).textContent = label;
   el.hidden = false;
   clearInterval(tick); tick = window.setInterval(renderRest, 250); renderRest();
 }
-export function stopRest() { clearInterval(tick); $('#rest').hidden = true; }
+export function stopRest() { clearInterval(tick); $('#rest').hidden = true; emitRest(false, -1); }
 function renderRest() {
   const left = Math.max(0, Math.round((timerEnd - Date.now()) / 1000));
   $('#rest-time').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   ($('#rest-bar') as HTMLElement).style.width = `${timerTotal ? (100 * (timerTotal - left)) / timerTotal : 100}%`;
+  emitRest(left > 0, left);
   if (left <= 0) {
     clearInterval(tick);
     navigator.vibrate?.([300, 150, 300, 150, 500]);
@@ -73,7 +80,7 @@ export function initRest() {
   $('#rest').addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('button');
     if (!b) return;
-    if (b.dataset.act === 'plus') { timerEnd += 15000; timerTotal += 15; renderRest(); clearInterval(tick); tick = window.setInterval(renderRest, 250); }
+    if (b.dataset.act === 'plus') addRest(15);
     if (b.dataset.act === 'skip') stopRest();
   });
 }
