@@ -215,7 +215,7 @@ export function renderProgress(root: HTMLElement) {
   const runs = Object.entries(d.logs).filter(([, l]) => l.type === 'cardio' && (l as CardioLog).done)
     .map(([k, l]) => ({ date: k.split('|')[0], ...(l as CardioLog) })).sort((a, b) => b.date.localeCompare(a.date));
 
-  root.innerHTML = `<header class="dayhead"><h1>Yo</h1></header>${yoTabs('progreso')}
+  root.innerHTML = `<header class="dayhead"><h1>Yo</h1></header>${yoTabs('progreso')}<p class="muted small">Versión ${__BUILD__}</p>
     <section class="card"><h2>Adherencia</h2>
       ${due ? `<p class="big-num">${pct} %</p><p class="muted small">${done} de ${due} sesiones obligatorias (pesas y trote) hasta hoy.</p>
         <div class="bars">${perWeek.map((w) => `<div title="Semana ${w.n}: ${w.done}/${w.due}"><span style="height:${(100 * w.done) / w.due}%"></span><small>${w.n}</small></div>`).join('')}</div>`

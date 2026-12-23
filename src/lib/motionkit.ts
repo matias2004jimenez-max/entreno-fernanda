@@ -4,7 +4,12 @@ import { animate, inView } from 'motion';
 import NumberFlow, { define } from 'number-flow';
 import autoAnimate from '@formkit/auto-animate';
 
-define('number-flow', NumberFlow);
+// NumberFlow necesita hojas de estilo construibles (iOS 16.4+). En teléfonos más antiguos se usa texto normal.
+let canFlow = false;
+try {
+  canFlow = typeof CSSStyleSheet !== 'undefined' && 'replaceSync' in CSSStyleSheet.prototype && 'adoptedStyleSheets' in ShadowRoot.prototype;
+  if (canFlow) define('number-flow', NumberFlow);
+} catch { canFlow = false; }
 export { autoAnimate };
 
 export const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -42,7 +47,14 @@ export function transition(section: string, update: () => void, view: () => HTML
   if (reduceMotion() || dir === 'none') { update(); return; }
   if (doc.startViewTransition) {
     document.documentElement.dataset.vt = dir;
-    doc.startViewTransition(update);
+    let ran = false;
+    try {
+      const t = doc.startViewTransition(() => { ran = true; update(); }) as { finished?: Promise<unknown>; updateCallbackDone?: Promise<unknown> };
+      t.updateCallbackDone?.catch(() => {});
+      t.finished?.catch(() => {});
+      // Si el navegador se salta la transición sin dibujar, se dibuja igual.
+      setTimeout(() => { if (!ran) { ran = true; update(); } }, 400);
+    } catch { if (!ran) update(); }
     return;
   }
   update();
@@ -63,6 +75,9 @@ export function reveal(root: HTMLElement) {
 
 /** Número animado (NumberFlow): crea o actualiza un <number-flow> dentro de `host`. */
 export function flowNumber(host: Element, value: number, format?: Intl.NumberFormatOptions) {
+  const plain = () => { host.textContent = format?.minimumIntegerDigits ? String(value).padStart(format.minimumIntegerDigits, '0') : String(value); };
+  if (!canFlow) return plain();
+  try {
   let nf = host.querySelector('number-flow') as NumberFlow | null;
   if (!nf) {
     nf = document.createElement('number-flow') as NumberFlow;
@@ -71,7 +86,7 @@ export function flowNumber(host: Element, value: number, format?: Intl.NumberFor
     host.textContent = ''; host.append(nf);
   }
   nf.update(value);
-  return nf;
+  } catch { plain(); }
 }
 
 /** Entrada del paso siguiente / anterior en el paso a paso. */

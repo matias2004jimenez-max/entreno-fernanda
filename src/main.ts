@@ -46,6 +46,7 @@ function render(a: string, b: string, c: string) {
   view.replaceWith(fresh); view = fresh;
   const tab = a === 'pizarra' ? 'hoy' : a === 's' || a === 'd' || a === 'go' ? (b === today() ? 'hoy' : 'plan') : a === 'ej' ? 'ejercicios' : a === 'garmin' || a === 'progreso' ? 'yo' : a;
   $$('#nav a').forEach((l) => l.setAttribute('aria-current', l.dataset.tab === tab ? 'page' : 'false'));
+  try {
   switch (a) {
     case 'd': renderDay(view, b, b === today()); break;
     case 's': renderSession(view, b, c as SessionType); break;
@@ -57,6 +58,10 @@ function render(a: string, b: string, c: string) {
     case 'garmin': renderGarmin(view); break;
     case 'progreso': renderProgress(view); break;
     default: renderDay(view, today(), true);
+  }
+  } catch (err) {
+    console.error(err);
+    view.innerHTML = `<section class="card"><h2>Algo falló al abrir esta pantalla</h2><p class="muted small">${String((err as Error)?.message ?? err).replace(/</g, '&lt;')}</p>${a === 'go' ? `<a class="btn" href="#/s/${b}/${c}">Abrir la sesión en lista</a>` : '<a class="btn" href="#/hoy">Volver a Hoy</a>'}</section>`;
   }
   current = location.hash;
   if (a !== 'plan') window.scrollTo(0, scrollPos.get(current) ?? 0);
@@ -83,5 +88,15 @@ initSync(() => {
 });
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').then((reg) => {
+    // En iPhone la app instalada no se recarga al abrirla: buscar versión nueva cada vez que vuelve al frente.
+    const check = () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); };
+    document.addEventListener('visibilitychange', check);
+    setInterval(check, 30 * 60 * 1000);
+  }).catch(() => {}));
+  // Cuando la versión nueva toma el control, recargar (salvo en pleno paso a paso: espera a salir).
+  let reloadPending = false;
+  const tryReload = () => { if (reloadPending && !location.hash.startsWith('#/go/')) location.reload(); };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (navigator.serviceWorker.controller) { reloadPending = true; tryReload(); } });
+  window.addEventListener('hashchange', tryReload);
 }

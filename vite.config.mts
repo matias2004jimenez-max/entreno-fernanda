@@ -31,6 +31,7 @@ self.addEventListener('fetch', (e) => {
 export default defineConfig({
   base: './', // rutas relativas: funciona en GitHub Pages (usuario.github.io/repo/) o en cualquier hosting
   plugins: [serviceWorker()],
+  define: { __BUILD__: JSON.stringify(new Date().toLocaleString('es-CL', { timeZone: 'America/Santiago', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) },
   build: { target: 'es2020', assetsInlineLimit: 0 },
   server: { host: true },
 });
