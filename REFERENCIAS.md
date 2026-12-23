@@ -24,3 +24,10 @@ Elegidas para que la app se sienta más orgánica, sin cambiar a un framework:
 - [Motion](https://github.com/motiondivision/motion) (MIT): entrada suave de las tarjetas y la hoja inferior con resorte.
 - [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC): celebración al terminar una sesión; respeta "reducir movimiento".
 - [Fontsource](https://github.com/fontsource/font-files) Nunito y Fraunces (OFL): tipografías redondeadas y cálidas, incluidas en la app (funcionan sin internet).
+
+### Animación tipo app (dic 2026)
+- **View Transitions API** (nativa, Safari 18+ / Chrome): deslizamiento entre pantallas según profundidad y la tarjeta tocada que se transforma en la pantalla siguiente.
+- **Motion** (`animate`, `inView`): rebote con resorte al tocar y tarjetas que aparecen al hacer scroll.
+- **NumberFlow** (barvian/number-flow, `<number-flow>`): números que giran en el descanso y en el contador del paso a paso.
+- **AutoAnimate** (formkit/auto-animate): disponible en `src/lib/motionkit.ts` para listas.
+- Todo respeta "reducir movimiento" del teléfono.

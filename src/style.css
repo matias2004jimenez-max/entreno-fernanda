@@ -338,3 +338,31 @@ body.focus-on .wrap { padding-bottom: calc(24px + env(safe-area-inset-bottom)); 
 .frbtns button { min-height: 48px; border: 0; border-radius: 99px; background: rgb(255 255 255 / .2); color: #fff; font: 800 1rem var(--body); cursor: pointer; }
 .frest.over { background: linear-gradient(140deg, #3b8a61, #7fb88f); animation: pop .5s var(--ease); }
 .ftarget.long { font-size: 1.35rem; line-height: 1.25; }
+
+/* ================= Transiciones entre pantallas (View Transitions API) ================= */
+@keyframes vt-in-r { from { opacity: 0; transform: translateX(34px) scale(.985); } }
+@keyframes vt-out-l { to { opacity: 0; transform: translateX(-24px) scale(.985); } }
+@keyframes vt-in-l { from { opacity: 0; transform: translateX(-34px) scale(.985); } }
+@keyframes vt-out-r { to { opacity: 0; transform: translateX(24px) scale(.985); } }
+@keyframes vt-fade-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes vt-fade-out { to { opacity: 0; } }
+#view { view-transition-name: page; }
+.nav { view-transition-name: nav; }
+::view-transition-group(*) { animation-duration: .42s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+::view-transition-old(page) { animation: vt-fade-out .18s ease both; }
+::view-transition-new(page) { animation: vt-fade-in .38s cubic-bezier(.22, 1, .36, 1) both; }
+html[data-vt=forward]::view-transition-old(page) { animation: vt-out-l .3s cubic-bezier(.4, 0, .2, 1) both; }
+html[data-vt=forward]::view-transition-new(page) { animation: vt-in-r .42s cubic-bezier(.22, 1, .36, 1) both; }
+html[data-vt=back]::view-transition-old(page) { animation: vt-out-r .3s cubic-bezier(.4, 0, .2, 1) both; }
+html[data-vt=back]::view-transition-new(page) { animation: vt-in-l .42s cubic-bezier(.22, 1, .36, 1) both; }
+::view-transition-old(nav), ::view-transition-new(nav) { animation: none; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+/* Números animados (NumberFlow) */
+number-flow { font-variant-numeric: tabular-nums; --number-flow-char-height: 1em; }
+#frtime { display: flex; justify-content: center; align-items: baseline; }
+.fcount { display: inline-flex; align-items: baseline; }
+/* Botones con resorte: sin la animación CSS de :active para que no se peleen */
+.btn:active, .card.session:active { transform: none; }
+::view-transition-group(hero) { animation-duration: .5s; animation-timing-function: cubic-bezier(.2, .9, .25, 1.05); }
+::view-transition-old(hero), ::view-transition-new(hero) { height: 100%; object-fit: cover; }

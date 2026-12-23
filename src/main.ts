@@ -10,12 +10,11 @@ import { renderPlan, renderLibrary, renderExercise, exerciseHtml, renderGarmin, 
 import { openSheet } from './lib/sheet.ts';
 import { renderFocus, leaveFocus } from './views/focus.ts';
 import { icon, type IconName } from './icons.ts';
-import { animate, stagger } from 'motion';
+import { initPress, transition, reveal } from './lib/motionkit.ts';
 import { initRest, keepAwake, toast, $$ } from './ui.ts';
 import { initSync } from './lib/sync.ts';
 
 let view = document.getElementById('view')!;
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Posición de cada pantalla: al volver a una pantalla se queda donde estaba.
 const scrollPos = new Map<string, number>();
@@ -24,14 +23,21 @@ window.addEventListener('scroll', () => scrollPos.set(current, window.scrollY), 
 
 // Los enlaces a un ejercicio abren una hoja encima, sin salir de la pantalla (sesión, lista filtrada, pizarra).
 document.addEventListener('click', (e) => {
+  const card = (e.target as HTMLElement).closest<HTMLElement>('a.card.session');
+  if (card) { card.style.setProperty('view-transition-name', 'hero'); heroNext = true; }
   const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#/ej/"]');
   if (a) { e.preventDefault(); openSheet(exerciseHtml(a.getAttribute('href')!.split('/')[2])); return; }
   const back = (e.target as HTMLElement).closest('[data-back]');
   if (back && history.length > 1) { e.preventDefault(); history.back(); }
 });
 
+let heroNext = false;
 function route() {
   const [, a = 'hoy', b, c] = location.hash.split('/');
+  transition(a, () => render(a, b, c), () => view);
+}
+
+function render(a: string, b: string, c: string) {
   keepAwake(false);
   leaveFocus();
   // Contenedor nuevo en cada pantalla: así no se acumulan los eventos de pantallas anteriores
@@ -54,12 +60,20 @@ function route() {
   }
   current = location.hash;
   if (a !== 'plan') window.scrollTo(0, scrollPos.get(current) ?? 0);
-  if (!reduce.matches) animate(view.children, { opacity: [0, 1], y: [14, 0] }, { delay: stagger(0.035, { startDelay: 0 }), duration: 0.38, ease: [0.22, 1, 0.36, 1] });
+  // La tarjeta tocada "se convierte" en la primera tarjeta de la pantalla nueva.
+  if (heroNext) {
+    heroNext = false;
+    const h = view.querySelector<HTMLElement>('.fstep, .card');
+    h?.style.setProperty('view-transition-name', 'hero');
+    setTimeout(() => h?.style.removeProperty('view-transition-name'), 700);
+  }
+  reveal(view);
 }
 window.addEventListener('hashchange', route);
 // Íconos del menú inferior.
 $$<HTMLElement>('#nav a').forEach((l) => l.insertAdjacentHTML('afterbegin', icon(l.dataset.ic as IconName, 23)));
 initRest();
+initPress();
 route();
 
 // Si llegan datos del otro teléfono, se redibuja la pantalla (salvo en plena sesión, para no perder lo que se escribe).

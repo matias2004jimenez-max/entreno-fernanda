@@ -8,6 +8,7 @@ import { dayStatus, repsFor, restFor, exFor, loadFor, rirFor, topOf, unitLabel, 
 import { cardioPlan, type CardioId } from '../lib/cardio.ts';
 import { esc, $, num, imgUrl, startRest, stopRest, addRest, onRest, keepAwake, toast, videoLink } from '../ui.ts';
 import { icon } from '../icons.ts';
+import { flowNumber, slideIn, popIn } from '../lib/motionkit.ts';
 import { strengthLogFor, cardioLogFor, blocksHtml, zoneLegend, celebrate } from './session.ts';
 
 type Group = 'core' | 'warmup' | 'finisher' | 'stretch' | 'm';
@@ -108,7 +109,7 @@ export function renderFocus(root: HTMLElement, date: string, id: SessionType) {
   // ---- Pantalla ----
   root.innerHTML = `<div class="focus">
     <header class="fbar"><a class="fx" href="#/d/${date}" aria-label="Salir del paso a paso">${icon('x', 22)}</a>
-      <div class="fprog" aria-hidden="true"><span id="fbar"></span></div><span class="fcount" id="fcount"></span></header>
+      <div class="fprog" aria-hidden="true"><span id="fbar"></span></div><span class="fcount"><span id="fcount"></span>/<span id="ftotal"></span></span></header>
     <section class="frest" id="frest" hidden aria-live="polite">
       <p class="eyebrow" id="frlabel">Descanso</p><b id="frtime">0:00</b>
       <div class="frbar"><span id="frbar"></span></div>
@@ -127,11 +128,11 @@ export function renderFocus(root: HTMLElement, date: string, id: SessionType) {
   const label = (s: Step): string => s.k === 'check' ? splitDose(drillText(s.d, phase))[0]
     : s.k === 'set' ? `${EX_BY_ID[exFor(s.rx, week)].name} · serie ${s.i + 1}` : s.k === 'cardio' ? info.title : 'Terminar';
 
-  function draw() {
+  function draw(dir: 0 | 1 | -1 = 0) {
     const s = steps[cur];
     const nDone = work.filter(done).length;
     ($('#fbar', root) as HTMLElement).style.width = `${(100 * nDone) / work.length}%`;
-    $('#fcount', root).textContent = `${nDone}/${work.length}`;
+    flowNumber($('#fcount', root), nDone); $('#ftotal', root).textContent = String(work.length);
     const nav = `<div class="fnav"><button type="button" data-go="-1" ${cur === 0 ? 'disabled' : ''}>${icon('left', 18)} Anterior</button><button type="button" data-go="1" ${cur === steps.length - 1 ? 'disabled' : ''}>Saltar ${icon('right', 18)}</button></div>`;
     const doneBtn = (txt: string) => `<button type="button" class="btn big" id="fdone">${done(s) ? `${icon('check', 20)} Hecho · seguir` : `${icon('check', 20)} ${txt}`}</button>`;
 
@@ -183,6 +184,7 @@ export function renderFocus(root: HTMLElement, date: string, id: SessionType) {
     }
     const nx = steps.slice(cur + 1).find((x) => !done(x));
     $('#fnext', root).innerHTML = nx && nx.k !== 'end' ? `Después: <b>${esc(label(nx))}</b>` : '';
+    if (dir) slideIn(stepEl, dir);
     stepEl.querySelector('.fimg img')?.addEventListener('error', (ev) => (ev.target as HTMLElement).remove());
   }
 
@@ -218,7 +220,7 @@ export function renderFocus(root: HTMLElement, date: string, id: SessionType) {
     const next = nextIdx >= 0 ? steps[nextIdx] : steps[steps.length - 1];
     if (s.k === 'set') restAfter(s, next);
     cur = nextIdx >= 0 ? nextIdx : steps.length - 1;
-    draw();
+    draw(1);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -226,7 +228,7 @@ export function renderFocus(root: HTMLElement, date: string, id: SessionType) {
     const t = e.target as HTMLElement;
     if (t.closest('#fdone')) return complete();
     const go = t.closest<HTMLButtonElement>('[data-go]');
-    if (go) { cur = Math.min(steps.length - 1, Math.max(0, cur + Number(go.dataset.go))); draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (go) { cur = Math.min(steps.length - 1, Math.max(0, cur + Number(go.dataset.go))); draw(Number(go.dataset.go) as 1 | -1); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     const r = t.closest<HTMLButtonElement>('[data-r]');
     if (r) { if (r.dataset.r === 'plus') addRest(15); else stopRest(); }
   });
@@ -238,12 +240,20 @@ export function renderFocus(root: HTMLElement, date: string, id: SessionType) {
 
   // Descanso en grande dentro de la pantalla.
   let wasRunning = false;
+  /** Reloj m:ss con números animados. */
+  const setClock = (left: number) => {
+    const t = $('#frtime', root);
+    if (!t.querySelector('.cm')) t.innerHTML = '<span class="cm"></span>:<span class="cs"></span>';
+    flowNumber($('.cm', t), Math.floor(left / 60));
+    flowNumber($('.cs', t), left % 60, { minimumIntegerDigits: 2 });
+  };
   stopListen = onRest((st) => {
     if (!document.body.contains(restEl)) { stopListen?.(); stopListen = null; return; }
     if (st.running) {
-      wasRunning = true; restEl.hidden = false; restEl.classList.remove('over');
+      if (restEl.hidden) { restEl.hidden = false; popIn(restEl); }
+      wasRunning = true; restEl.classList.remove('over');
       $('#frlabel', root).textContent = st.label;
-      $('#frtime', root).textContent = fmtClock(st.left);
+      setClock(st.left);
       ($('#frbar', root) as HTMLElement).style.width = `${st.total ? (100 * (st.total - st.left)) / st.total : 100}%`;
     } else if (st.left === 0 && wasRunning) {
       wasRunning = false; restEl.classList.add('over'); $('#frtime', root).textContent = '¡A la serie!';
